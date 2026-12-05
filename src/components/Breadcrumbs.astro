@@ -1,0 +1,43 @@
+---
+import { ACADEMY } from '@/data/academy';
+
+export interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+export interface Props {
+  items: BreadcrumbItem[];
+  class?: string;
+}
+
+const { items, class: className = '' } = Astro.props;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map((item, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    name: item.label,
+    ...(item.href ? { item: new URL(item.href, ACADEMY.url).toString() } : {}),
+  })),
+};
+---
+
+<nav aria-label="مسار التنقل" class={`flex flex-wrap items-center gap-2 text-xs text-slate-400 sm:text-sm ${className}`}>
+  {items.map((item, idx) => (
+    <>
+      {idx > 0 && <span aria-hidden="true" class="text-slate-500">/</span>}
+      {item.href ? (
+        <a href={item.href} class="hover:text-gold-300 transition-colors">
+          {item.label}
+        </a>
+      ) : (
+        <span class="font-semibold text-gold-300">{item.label}</span>
+      )}
+    </>
+  ))}
+</nav>
+
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

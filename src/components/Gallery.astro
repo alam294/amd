@@ -1,0 +1,260 @@
+---
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import { GALLERY_ITEMS, type GalleryItem } from '@/data/media';
+
+export interface Props {
+  items?: GalleryItem[];
+  showFilters?: boolean;
+}
+
+const { items = GALLERY_ITEMS, showFilters = false } = Astro.props;
+
+const branchFilters = [
+  { id: 'all', label: 'كل الفروع' },
+  { id: 'tuwaiq', label: 'فرع طويق' },
+  { id: 'qairawan', label: 'فرع القيروان' },
+];
+
+const sportFilters = [
+  { id: 'all', label: 'كل الرياضات' },
+  { id: 'swimming', label: 'السباحة' },
+  { id: 'karate', label: 'الكاراتيه' },
+  { id: 'football', label: 'كرة القدم' },
+  { id: 'gymnastics', label: 'الجمباز' },
+  { id: 'fitness', label: 'اللياقة والمرافق' },
+];
+---
+
+{showFilters && (
+  <div class="mb-8 space-y-4 rounded-2xl border border-white/12 bg-navy-900/65 p-4 sm:p-5">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-xs font-bold text-gold-300 ml-2">حسب الفرع:</span>
+      {branchFilters.map((bf, idx) => (
+        <button
+          type="button"
+          data-filter-branch={bf.id}
+          class={`min-h-[40px] rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+            idx === 0
+              ? 'bg-gold-500 text-navy-950'
+              : 'border border-white/12 bg-white/5 text-slate-200 hover:border-gold-300/40'
+          }`}
+        >
+          {bf.label}
+        </button>
+      ))}
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="text-xs font-bold text-aqua-300 ml-2">حسب النشاط:</span>
+      {sportFilters.map((sf, idx) => (
+        <button
+          type="button"
+          data-filter-sport={sf.id}
+          class={`min-h-[40px] rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+            idx === 0
+              ? 'bg-aqua-400 text-navy-950'
+              : 'border border-white/12 bg-white/5 text-slate-200 hover:border-aqua-300/40'
+          }`}
+        >
+          {sf.label}
+        </button>
+      ))}
+    </div>
+  </div>
+)}
+
+<div id="gallery-grid" class="columns-1 gap-5 space-y-5 sm:columns-2 lg:columns-3">
+  {items.map((item, idx) => (
+    <button
+      type="button"
+      data-gallery-trigger
+      data-gallery-index={idx}
+      data-branch={item.branchId}
+      data-sport={item.sportSlug}
+      class="reveal group relative block w-full break-inside-avoid overflow-hidden rounded-2xl border border-white/12 bg-navy-900 text-right focus:outline-none focus:ring-2 focus:ring-gold-300 cursor-pointer"
+    >
+      <div class={item.aspect === 'portrait' ? 'aspect-[4/5]' : 'aspect-[16/10]'}>
+        <Picture
+          src={item.src}
+          formats={['avif', 'webp']}
+          widths={[400, 720]}
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          alt={item.alt}
+          loading="lazy"
+          class="photo-graded h-full w-full object-cover group-hover:scale-105"
+        />
+      </div>
+      <div class="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-transparent to-transparent opacity-90 transition-opacity group-hover:opacity-100"></div>
+      <div class="absolute right-4 bottom-3.5 left-4 flex items-end justify-between gap-2">
+        <div>
+          <span class="inline-block rounded-full bg-gold-500/20 px-2.5 py-0.5 text-[11px] font-bold text-gold-300 backdrop-blur-md">
+            {item.category}
+          </span>
+          <p class="mt-1 text-xs font-medium text-white sm:text-sm">{item.caption}</p>
+        </div>
+      </div>
+    </button>
+  ))}
+</div>
+
+<p id="gallery-empty-state" class="hidden rounded-2xl border border-white/10 bg-navy-900/50 p-8 text-center text-sm text-slate-300">
+  لا توجد صور مطابقة للفلتر المحدد حاليًا.
+</p>
+
+<!-- Lightbox Modal -->
+<div
+  id="gallery-lightbox"
+  role="dialog"
+  aria-modal="true"
+  aria-label="عرض الصورة مكبرة"
+  class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/92 p-4 backdrop-blur-lg"
+>
+  <button
+    type="button"
+    data-lb-close
+    aria-label="إغلاق المعرض"
+    class="absolute top-4 left-4 z-20 flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-navy-900/90 text-white hover:border-gold-300 hover:text-gold-300 cursor-pointer"
+  >
+    <Icon name="x" class="h-6 w-6" />
+  </button>
+
+  <div class="relative z-10 w-full max-w-4xl">
+    <div class="overflow-hidden rounded-3xl border border-gold-300/25 bg-navy-900 shadow-2xl">
+      <img
+        id="lb-image"
+        src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+        alt="معاينة الصورة"
+        class="max-h-[72vh] w-full object-contain bg-navy-950"
+      />
+      <div class="flex items-center justify-between gap-4 px-5 py-4">
+        <p id="lb-caption" class="text-sm font-medium text-slate-200"></p>
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            data-lb-prev
+            aria-label="الصورة السابقة"
+            class="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white hover:border-gold-300 cursor-pointer"
+          >
+            <Icon name="arrow-left" class="h-4 w-4 rotate-180" />
+          </button>
+          <button
+            type="button"
+            data-lb-next
+            aria-label="الصورة التالية"
+            class="flex h-11 w-11 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white hover:border-gold-300 cursor-pointer"
+          >
+            <Icon name="arrow-left" class="h-4 w-4" />
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function initGalleryAndLightbox() {
+    const lb = document.getElementById('gallery-lightbox');
+    const lbImg = document.getElementById('lb-image') as HTMLImageElement | null;
+    const lbCaption = document.getElementById('lb-caption');
+    const triggers = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-gallery-trigger]'));
+    const emptyMsg = document.getElementById('gallery-empty-state');
+    let activeBranch = 'all';
+    let activeSport = 'all';
+    let activeIndex = 0;
+
+    function getVisibleTriggers() {
+      return triggers.filter((btn) => !btn.classList.contains('hidden'));
+    }
+
+    function applyFilters() {
+      let visibleCount = 0;
+      triggers.forEach((btn) => {
+        const b = btn.dataset.branch || 'both';
+        const s = btn.dataset.sport || '';
+        const matchBranch = activeBranch === 'all' || b === 'both' || b === activeBranch;
+        const matchSport = activeSport === 'all' || s === activeSport;
+        const show = matchBranch && matchSport;
+        btn.classList.toggle('hidden', !show);
+        if (show) visibleCount++;
+      });
+      emptyMsg?.classList.toggle('hidden', visibleCount > 0);
+    }
+
+    document.querySelectorAll<HTMLButtonElement>('[data-filter-branch]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeBranch = btn.dataset.filterBranch || 'all';
+        document.querySelectorAll<HTMLButtonElement>('[data-filter-branch]').forEach((b) => {
+          const on = b === btn;
+          b.className = `min-h-[40px] rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+            on ? 'bg-gold-500 text-navy-950' : 'border border-white/12 bg-white/5 text-slate-200 hover:border-gold-300/40'
+          }`;
+        });
+        applyFilters();
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-filter-sport]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeSport = btn.dataset.filterSport || 'all';
+        document.querySelectorAll<HTMLButtonElement>('[data-filter-sport]').forEach((b) => {
+          const on = b === btn;
+          b.className = `min-h-[40px] rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+            on ? 'bg-aqua-400 text-navy-950' : 'border border-white/12 bg-white/5 text-slate-200 hover:border-aqua-300/40'
+          }`;
+        });
+        applyFilters();
+      });
+    });
+
+    function showSlide(index: number) {
+      const visible = getVisibleTriggers();
+      if (!visible.length || !lbImg || !lbCaption) return;
+      activeIndex = (index + visible.length) % visible.length;
+      const btn = visible[activeIndex];
+      const img = btn.querySelector('img');
+      const caption = btn.querySelector('p')?.textContent || '';
+      if (img) {
+        lbImg.src = img.currentSrc || img.src;
+        lbImg.alt = img.alt;
+      }
+      lbCaption.textContent = caption;
+    }
+
+    function openLightbox(btn: HTMLButtonElement) {
+      if (!lb) return;
+      const visible = getVisibleTriggers();
+      const idx = visible.indexOf(btn);
+      showSlide(Math.max(0, idx));
+      lb.classList.remove('hidden');
+      lb.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLightbox() {
+      if (!lb) return;
+      lb.classList.add('hidden');
+      lb.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    triggers.forEach((btn) => {
+      btn.addEventListener('click', () => openLightbox(btn));
+    });
+
+    lb?.querySelector('[data-lb-close]')?.addEventListener('click', closeLightbox);
+    lb?.querySelector('[data-lb-prev]')?.addEventListener('click', () => showSlide(activeIndex - 1));
+    lb?.querySelector('[data-lb-next]')?.addEventListener('click', () => showSlide(activeIndex + 1));
+    lb?.addEventListener('click', (e) => {
+      if (e.target === lb) closeLightbox();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!lb || lb.classList.contains('hidden')) return;
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowRight') showSlide(activeIndex - 1);
+      if (e.key === 'ArrowLeft') showSlide(activeIndex + 1);
+    });
+  }
+
+  document.addEventListener('astro:page-load', initGalleryAndLightbox);
+</script>

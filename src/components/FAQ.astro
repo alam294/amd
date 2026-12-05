@@ -1,0 +1,120 @@
+---
+import Icon from './Icon.astro';
+import type { FaqItem, FaqGroup } from '@/data/faq';
+
+export interface Props {
+  items?: FaqItem[];
+  groups?: FaqGroup[];
+  includeJsonLd?: boolean;
+}
+
+const { items, groups, includeJsonLd = false } = Astro.props;
+const allItems = groups ? groups.flatMap((g) => g.items) : (items ?? []);
+
+const faqJsonLd = includeJsonLd
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: allItems.map((it) => ({
+        '@type': 'Question',
+        name: it.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: it.answer,
+        },
+      })),
+    }
+  : null;
+---
+
+{groups ? (
+  <div class="space-y-10">
+    {groups.map((group) => (
+      <div class="space-y-3.5">
+        <h2 class="font-heading text-xl font-bold text-gold-300 sm:text-2xl">
+          {group.title}
+        </h2>
+        <div class="space-y-3">
+          {group.items.map((item, idx) => (
+            <div class="reveal glass-card overflow-hidden rounded-2xl">
+              <h3>
+                <button
+                  type="button"
+                  data-faq-btn
+                  aria-expanded={idx === 0 ? 'true' : 'false'}
+                  aria-controls={`faq-panel-${item.id}`}
+                  class="flex min-h-[60px] w-full items-center justify-between gap-4 px-5 py-4 text-right font-heading text-base font-bold text-white transition-colors hover:text-gold-300 sm:px-6 sm:text-lg cursor-pointer"
+                >
+                  <span>{item.question}</span>
+                  <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/5 text-gold-300">
+                    <Icon name="chevron-down" class={`h-5 w-5 transition-transform duration-300 ${idx === 0 ? 'rotate-180' : ''}`} />
+                  </span>
+                </button>
+              </h3>
+              <div
+                id={`faq-panel-${item.id}`}
+                data-faq-panel
+                class={`px-5 pb-5 text-sm leading-relaxed text-slate-300 sm:px-6 sm:text-base ${idx === 0 ? '' : 'hidden'}`}
+              >
+                {item.answer}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+) : (
+  <div class="space-y-3.5">
+    {allItems.map((item, idx) => (
+      <div class="reveal glass-card overflow-hidden rounded-2xl">
+        <h3>
+          <button
+            type="button"
+            data-faq-btn
+            aria-expanded={idx === 0 ? 'true' : 'false'}
+            aria-controls={`faq-panel-${item.id}`}
+            class="flex min-h-[60px] w-full items-center justify-between gap-4 px-5 py-4 text-right font-heading text-base font-bold text-white transition-colors hover:text-gold-300 sm:px-6 sm:text-lg cursor-pointer"
+          >
+            <span>{item.question}</span>
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/5 text-gold-300">
+              <Icon name="chevron-down" class={`h-5 w-5 transition-transform duration-300 ${idx === 0 ? 'rotate-180' : ''}`} />
+            </span>
+          </button>
+        </h3>
+        <div
+          id={`faq-panel-${item.id}`}
+          data-faq-panel
+          class={`px-5 pb-5 text-sm leading-relaxed text-slate-300 sm:px-6 sm:text-base ${idx === 0 ? '' : 'hidden'}`}
+        >
+          {item.answer}
+        </div>
+      </div>
+    ))}
+  </div>
+)}
+
+{faqJsonLd && (
+  <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+)}
+
+<script>
+  function initFaqAccordions() {
+    document.querySelectorAll<HTMLButtonElement>('[data-faq-btn]').forEach((btn) => {
+      if (btn.dataset.faqBound) return;
+      btn.dataset.faqBound = '1';
+      btn.addEventListener('click', () => {
+        const panelId = btn.getAttribute('aria-controls');
+        const panel = panelId ? document.getElementById(panelId) : null;
+        const iconSvg = btn.querySelector('svg');
+        const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+
+        btn.setAttribute('aria-expanded', String(!isExpanded));
+        if (panel) panel.classList.toggle('hidden', isExpanded);
+        if (iconSvg) iconSvg.classList.toggle('rotate-180', !isExpanded);
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initFaqAccordions);
+</script>

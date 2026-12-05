@@ -1,0 +1,64 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import Section from '@/components/Section.astro';
+import FAQ from '@/components/FAQ.astro';
+import CTABand from '@/components/CTABand.astro';
+import { FAQ_GROUPS } from '@/data/faq';
+---
+
+<BaseLayout
+  title="الأسئلة الشائعة | أكاديمية عالم المواهب الرياضية"
+  description="إجابات شاملة لأبرز أسئلة أولياء الأمور حول التسجيل، الأعمار، مدة الحصة، السباحة، برنامج المدربات، والأسعار في أكاديمية عالم المواهب بالرياض."
+  canonicalPath="/faq"
+>
+  <PageHero
+    badge="إجابات واضحة للأهالي"
+    title="الأسئلة الشائعة"
+    subtitle="كل ما تحتاج معرفته حول الأعمار، المواعيد، السباحة، برنامج المدربات، وطريقة التسجيل."
+    breadcrumbs={[
+      { label: 'الرئيسية', href: '/' },
+      { label: 'الأسئلة الشائعة' },
+    ]}
+  />
+
+  <Section containerClass="max-w-4xl">
+    <!-- Quick Group Jump Pills -->
+    <div class="mb-10 flex flex-wrap gap-2">
+      {FAQ_GROUPS.map((g) => (
+        <a
+          href={`#faq-group-${g.id}`}
+          class="min-h-[40px] inline-flex items-center rounded-xl border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-bold text-slate-200 hover:border-gold-300/45 hover:text-gold-300"
+        >
+          {g.title}
+        </a>
+      ))}
+    </div>
+
+    <div class="space-y-12">
+      {FAQ_GROUPS.map((group) => (
+        <div id={`faq-group-${group.id}`} class="scroll-mt-24">
+          <FAQ groups={[group]} includeJsonLd={false} />
+        </div>
+      ))}
+    </div>
+
+    <!-- Single FAQPage JSON-LD covering all groups -->
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: FAQ_GROUPS.flatMap((g) =>
+          g.items.map((it) => ({
+            '@type': 'Question',
+            name: it.question,
+            acceptedAnswer: { '@type': 'Answer', text: it.answer },
+          }))
+        ),
+      })}
+    />
+  </Section>
+
+  <CTABand />
+</BaseLayout>

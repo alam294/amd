@@ -1,0 +1,43 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import Section from '@/components/Section.astro';
+import Gallery from '@/components/Gallery.astro';
+import CTABand from '@/components/CTABand.astro';
+import Icon from '@/components/Icon.astro';
+---
+
+<BaseLayout
+  title="معرض الصور والمرافق | أكاديمية عالم المواهب الرياضية"
+  description="معرض صور مرافق وبرامج أكاديمية عالم المواهب الرياضية في فرعي طويق والقيروان بالرياض، مصنفة حسب الفرع والنشاط."
+  canonicalPath="/gallery"
+>
+  <PageHero
+    badge="مرافقنا وأنشطتنا"
+    title="معرض الصور"
+    subtitle="استعرض المرافق والبيئة التدريبية مصنفة حسب الفرع أو النشاط الرياضي."
+    breadcrumbs={[
+      { label: 'الرئيسية', href: '/' },
+      { label: 'معرض الصور' },
+    ]}
+  />
+
+  <Section>
+    <!-- Honest real-photo notice -->
+    <div class="mb-8 flex items-start gap-3.5 rounded-2xl border border-gold-300/35 bg-gold-500/10 p-5">
+      <span class="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-500/20 text-gold-300">
+        <Icon name="camera" class="h-5 w-5" />
+      </span>
+      <div class="text-xs leading-relaxed text-slate-200 sm:text-sm">
+        <p class="font-bold text-gold-300">ملاحظة شفافية: بانتظار صور الأكاديمية الحقيقية</p>
+        <p class="mt-1">
+          المعرض مهيأ لعرض صور المرافق الحقيقية لفرعي طويق والقيروان فقط فور إضافتها في مجلد <code dir="ltr" class="rounded bg-white/10 px-1.5 py-0.5 text-xs text-white">/assets/real/tuwaiq</code> و <code dir="ltr" class="rounded bg-white/10 px-1.5 py-0.5 text-xs text-white">/assets/real/qairawan</code>. الصور الظاهرة حاليًا هي نماذج تعبيرية مؤقتة للمرافق.
+        </p>
+      </div>
+    </div>
+
+    <Gallery showFilters={true} />
+  </Section>
+
+  <CTABand />
+</BaseLayout>

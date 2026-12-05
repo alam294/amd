@@ -1,0 +1,139 @@
+---
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import ProgramCard from './ProgramCard.astro';
+import { PROGRAMS } from '@/data/programs';
+import { PROGRAM_MEDIA } from '@/data/media';
+
+const featuredProgram = PROGRAMS.find((p) => p.featured) ?? PROGRAMS[0];
+const otherPrograms = PROGRAMS.filter((p) => p.slug !== featuredProgram.slug);
+const featuredMedia = PROGRAM_MEDIA[featuredProgram.imageKey];
+
+// Balanced 12-column Bento spans: 2 wide cards (6+6) on Row 2 + 3 equal cards (4+4+4) on Row 3
+const bentoSpans = [
+  'md:col-span-6 lg:col-span-6',
+  'md:col-span-6 lg:col-span-6',
+  'md:col-span-6 lg:col-span-4',
+  'md:col-span-6 lg:col-span-4',
+  'md:col-span-12 lg:col-span-4',
+];
+---
+
+<section id="programs" class="relative py-16 sm:py-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <!-- Section Header -->
+    <div class="reveal mx-auto max-w-2xl text-center">
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-gold-300/25 bg-gold-500/10 px-3.5 py-1 text-xs font-bold text-gold-300">
+        <Icon name="sparkles" class="h-3.5 w-3.5" />
+        برامجنا التدريبية
+      </span>
+      <h2 class="mt-3 font-heading text-3xl font-bold text-white sm:text-4xl">
+        مسارات رياضية تصنع شغف طفلك
+      </h2>
+      <p class="mt-3 text-base text-slate-300">
+        ٦ برامج مصممة للأولاد والبنات من عمر ٣ سنوات، يتصدرها برنامج السباحة الاحترافي.
+      </p>
+    </div>
+
+    <!-- Symmetrical 12-column Bento Grid (Zero Orphan Cards) -->
+    <div class="mt-12 grid gap-6 md:grid-cols-12">
+      <!-- Row 1: Flagship Full-Width Swimming Bento Card -->
+      <article class="reveal group relative overflow-hidden rounded-3xl border border-gold-400/40 bg-navy-900/90 shadow-[0_20px_56px_rgba(3,12,34,0.72)] transition-all duration-300 hover:-translate-y-1.5 hover:border-gold-300/65 md:col-span-12">
+        <div class="grid h-full md:grid-cols-12">
+          <div class="relative min-h-[240px] overflow-hidden md:col-span-6 lg:col-span-7 md:min-h-[340px]">
+            <Picture
+              src={featuredMedia.src}
+              formats={['avif', 'webp']}
+              widths={[540, 960, 1280]}
+              sizes="(max-width: 768px) 100vw, 58vw"
+              alt={featuredMedia.alt}
+              loading="lazy"
+              class="photo-graded h-full w-full object-cover group-hover:scale-105"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/35 to-transparent md:bg-gradient-to-l md:from-navy-950 md:via-navy-950/30 md:to-transparent"></div>
+            <span class="absolute top-4 right-4 inline-flex items-center gap-1.5 rounded-full bg-gold-500 px-3.5 py-1 text-xs font-bold text-navy-950 shadow-lg">
+              البرنامج الأبرز • الأكثر طلبًا
+            </span>
+          </div>
+
+          <div class="flex flex-col justify-between p-6 sm:p-8 md:col-span-6 lg:col-span-5">
+            <div>
+              <div class="flex items-center gap-3">
+                <span class="flex h-12 w-12 items-center justify-center rounded-xl border border-aqua-400/35 bg-aqua-400/15 text-aqua-300">
+                  <Icon name={featuredProgram.icon} class="h-6 w-6" />
+                </span>
+                <div>
+                  <h3 class="font-heading text-2xl font-bold text-white sm:text-3xl">
+                    {featuredProgram.title}
+                  </h3>
+                  <span class="text-xs font-semibold text-gold-300">
+                    {featuredProgram.ageRange}
+                  </span>
+                </div>
+              </div>
+
+              <p class="mt-4 text-sm leading-relaxed text-slate-200 sm:text-base">
+                {featuredProgram.benefit}
+              </p>
+
+              <ul class="mt-5 space-y-2.5 text-xs text-slate-300 sm:text-sm">
+                <li class="flex items-center gap-2">
+                  <Icon name="check" class="h-4 w-4 text-aqua-300 shrink-0" />
+                  <span>مسبح خاص للبنات ومدربات متخصصات</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <Icon name="check" class="h-4 w-4 text-aqua-300 shrink-0" />
+                  <span>مستويات متدرجة (مبتدئ – متوسط – متقدم)</span>
+                </li>
+                <li class="flex items-center gap-2">
+                  <Icon name="check" class="h-4 w-4 text-aqua-300 shrink-0" />
+                  <span>متاح في فرع طويق وفرع القيروان</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center gap-3">
+              <a
+                href={`/programs/${featuredProgram.slug}`}
+                class="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-gold-500 to-gold-300 px-5 py-2.5 text-sm font-bold text-navy-950 transition-transform hover:scale-[1.02]"
+              >
+                <span>تفاصيل البرنامج</span>
+                <Icon name="arrow-left" class="h-4 w-4" />
+              </a>
+              <button
+                type="button"
+                data-open-whatsapp
+                data-program-title={featuredProgram.title}
+                data-wa-lead
+                data-wa-program={featuredProgram.title}
+                class="inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border border-emerald-400/35 bg-emerald-500/15 px-4 py-2.5 text-sm font-bold text-emerald-300 transition-colors hover:bg-emerald-500/25 cursor-pointer"
+              >
+                <Icon name="whatsapp" class="h-4 w-4" />
+                <span>سجّل الآن</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Row 2 (2 wide cards) + Row 3 (3 balanced cards) -->
+      {otherPrograms.map((prog, idx) => (
+        <ProgramCard
+          program={prog}
+          class={bentoSpans[idx] ?? 'md:col-span-6 lg:col-span-4'}
+          wideOnTablet={idx === 4}
+        />
+      ))}
+    </div>
+
+    <div class="mt-10 text-center">
+      <a
+        href="/programs"
+        class="inline-flex min-h-[50px] items-center gap-2 rounded-2xl border border-gold-300/35 bg-white/5 px-6 py-3 text-sm font-bold text-gold-300 transition-colors hover:bg-gold-500/15"
+      >
+        <span>تصفح دليل البرامج الكامل</span>
+        <Icon name="arrow-left" class="h-4 w-4" />
+      </a>
+    </div>
+  </div>
+</section>

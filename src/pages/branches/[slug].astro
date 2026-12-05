@@ -1,0 +1,496 @@
+---
+import { Picture } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import ProgramCard from '@/components/ProgramCard.astro';
+import FAQ from '@/components/FAQ.astro';
+import Gallery from '@/components/Gallery.astro';
+import CTABand from '@/components/CTABand.astro';
+import Icon from '@/components/Icon.astro';
+import {
+  ACADEMY,
+  BRANCHES,
+  QAIRAWAN_PRICING,
+  buildWhatsAppUrl,
+  type BranchInfo,
+} from '@/data/academy';
+import { PROGRAMS } from '@/data/programs';
+import { BRANCH_MEDIA, FACILITY_MEDIA, GALLERY_ITEMS } from '@/data/media';
+import { FAQ_GROUPS } from '@/data/faq';
+
+export function getStaticPaths() {
+  return BRANCHES.map((branch) => ({
+    params: { slug: branch.slug },
+    props: { branch },
+  }));
+}
+
+interface Props {
+  branch: BranchInfo;
+}
+
+const { branch } = Astro.props;
+const heroMedia = BRANCH_MEDIA[branch.id];
+const branchPrograms = PROGRAMS.filter((p) => branch.programSlugs.includes(p.slug));
+const branchGallery = GALLERY_ITEMS.filter(
+  (g) => g.branchId === branch.id || g.branchId === 'both'
+);
+const mapEmbedSrc = `https://maps.google.com/maps?q=${encodeURIComponent(branch.embedQuery)}&hl=ar&z=15&output=embed`;
+
+const branchFaq =
+  branch.id === 'qairawan'
+    ? [FAQ_GROUPS[4].items[0], FAQ_GROUPS[4].items[1], FAQ_GROUPS[5].items[0], FAQ_GROUPS[0].items[0]]
+    : [FAQ_GROUPS[2].items[1], FAQ_GROUPS[5].items[1], FAQ_GROUPS[1].items[0], FAQ_GROUPS[0].items[0]];
+
+const branchJsonLd = [
+  {
+    '@type': 'SportsActivityLocation',
+    '@id': `${ACADEMY.url}/branches/${branch.slug}#primary-branch`,
+    name: `${ACADEMY.name} - ${branch.name}`,
+    description: `${branch.name} (${branch.regionLabel}): ${branch.programs.join('، ')}`,
+    url: `${ACADEMY.url}/branches/${branch.slug}`,
+    telephone: `+966${branch.phoneDisplay.slice(1)}`,
+    hasMap: branch.mapUrl,
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: branch.address,
+      addressLocality: 'الرياض',
+      addressRegion: 'منطقة الرياض',
+      addressCountry: 'SA',
+    },
+    geo: {
+      '@type': 'GeoCoordinates',
+      latitude: branch.geo.lat,
+      longitude: branch.geo.lng,
+    },
+    openingHours:
+      branch.id === 'tuwaiq'
+        ? ['Mo,We,Th 16:00-20:00', 'Fr,Sa 15:00-20:00']
+        : ['Su,Tu,Th 16:00-20:00'],
+  },
+];
+---
+
+<BaseLayout
+  title={`${branch.name} (${branch.regionLabel}) | أكاديمية عالم المواهب الرياضية`}
+  description={`${branch.name} في ${branch.district} بالرياض: ${branch.programs.join('، ')}. ${branch.hours.join(' | ')}. سجّل عبر واتساب ${branch.phoneDisplay}.`}
+  canonicalPath={`/branches/${branch.slug}`}
+  ogImage={`/og/branches/${branch.slug}.png`}
+  extraJsonLd={branchJsonLd}
+>
+  <!-- Branch Hero -->
+  <section class="relative overflow-hidden border-b border-gold-300/15 pt-10 pb-14 sm:pt-14 sm:pb-20">
+    <div class="starfield-layer pointer-events-none absolute inset-0 opacity-65" aria-hidden="true"></div>
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <Breadcrumbs
+        items={[
+          { label: 'الرئيسية', href: '/' },
+          { label: 'الفروع', href: '/branches' },
+          { label: branch.name },
+        ]}
+        class="mb-7"
+      />
+
+      <div class="grid items-center gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-6">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="rounded-full bg-gold-500 px-3.5 py-1 text-xs font-bold text-navy-950">
+              {branch.regionLabel}
+            </span>
+            <span class="rounded-full border border-aqua-400/30 bg-aqua-400/10 px-3.5 py-1 text-xs font-bold text-aqua-300">
+              {branch.district}
+            </span>
+          </div>
+
+          <h1 class="mt-4 font-heading text-4xl font-bold text-white sm:text-5xl">
+            {branch.name}
+          </h1>
+          <p class="mt-3 text-base leading-relaxed text-slate-200 sm:text-lg">
+            {branch.address}
+          </p>
+
+          <div class="mt-7 flex flex-wrap gap-3.5">
+            <a
+              href={buildWhatsAppUrl(
+                branch.whatsappNumber,
+                `السلام عليكم، أبغى أسجل طفلي في ${branch.name}`
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-wa-lead
+              data-wa-branch={branch.id}
+              data-wa-program="branch-hero"
+              class="inline-flex min-h-[54px] items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-l from-gold-500 to-gold-300 px-7 py-3.5 text-base font-bold text-navy-950 shadow-[0_12px_32px_rgba(245,184,46,0.35)] transition-transform hover:-translate-y-0.5"
+            >
+              <Icon name="whatsapp" class="h-5 w-5" />
+              <span>سجّل في {branch.name}</span>
+            </a>
+            <a
+              href={branch.mapUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/5 px-6 py-3.5 text-base font-semibold text-white transition-colors hover:border-gold-300/45 hover:text-gold-300"
+            >
+              <Icon name="map-pin" class="h-5 w-5 text-gold-300" />
+              <span>افتح في خرائط جوجل</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="relative overflow-hidden rounded-3xl border border-gold-300/25 bg-navy-900 shadow-2xl">
+            <div class="aspect-[16/10]">
+              <Picture
+                src={heroMedia.src}
+                formats={['avif', 'webp']}
+                widths={[540, 960]}
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                alt={heroMedia.alt}
+                loading="eager"
+                fetchpriority="high"
+                class="photo-graded h-full w-full object-cover"
+              />
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-transparent to-transparent"></div>
+            {!heroMedia.isRealAcademyPhoto && (
+              <span class="absolute top-4 right-4 rounded-full border border-white/20 bg-navy-950/85 px-3 py-1 text-[11px] text-slate-200 backdrop-blur-md">
+                صورة تعبيرية — ضع صور الفرع الحقيقية في /assets/real/{branch.slug}
+              </span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Info Bar -->
+      <div class="mt-10 grid gap-4 rounded-3xl border border-gold-300/20 bg-navy-900/80 p-5 backdrop-blur-md sm:grid-cols-2 lg:grid-cols-4">
+        <div class="flex items-start gap-3">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold-500/15 text-gold-300">
+            <Icon name="map-pin" class="h-5 w-5" />
+          </span>
+          <div>
+            <p class="text-xs font-bold text-gold-300">العنوان</p>
+            <p class="mt-1 text-xs leading-relaxed text-slate-200">{branch.address}</p>
+          </div>
+        </div>
+
+        <div class="flex items-start gap-3">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-aqua-400/15 text-aqua-300">
+            <Icon name="clock" class="h-5 w-5" />
+          </span>
+          <div>
+            <p class="text-xs font-bold text-aqua-300">ساعات العمل</p>
+            {branch.hours.map((h) => (
+              <p class="mt-1 text-xs text-slate-200">{h}</p>
+            ))}
+          </div>
+        </div>
+
+        <div class="flex items-start gap-3">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300">
+            <Icon name="whatsapp" class="h-5 w-5" />
+          </span>
+          <div>
+            <p class="text-xs font-bold text-emerald-300">الهاتف والواتساب</p>
+            <a href={branch.telHref} dir="ltr" class="mt-1 inline-block text-sm font-bold text-white hover:text-gold-300">
+              {branch.phoneDisplay}
+            </a>
+            <p class="text-[11px] text-slate-400">رد مباشر وسريع</p>
+          </div>
+        </div>
+
+        <div class="flex items-center">
+          <a
+            href={branch.mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl border border-gold-300/35 bg-white/5 px-4 py-2.5 text-sm font-bold text-gold-300 hover:bg-gold-500/15"
+          >
+            <Icon name="map-pin" class="h-4 w-4" />
+            <span>افتح في خرائط جوجل</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Programs Available in This Branch -->
+  <section class="relative py-14 sm:py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end mb-8">
+        <div>
+          <h2 class="font-heading text-3xl font-bold text-white">البرامج المتاحة في {branch.name}</h2>
+          <p class="mt-2 text-sm text-slate-300">
+            {branch.id === 'tuwaiq'
+              ? 'متاحة للبنين والبنات من عمر ٣ سنوات.'
+              : 'متاحة للأطفال من ٣ سنوات، بالإضافة إلى برنامج المدربات المستقل للبنات والسيدات.'}
+          </p>
+        </div>
+        {branch.womensPrograms && (
+          <a
+            href="/women"
+            class="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-aqua-400/35 bg-aqua-400/10 px-4 py-2 text-sm font-bold text-aqua-300"
+          >
+            <span>برنامج المدربات: {branch.womensPrograms.join(' • ')}</span>
+            <Icon name="arrow-left" class="h-4 w-4" />
+          </a>
+        )}
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-12">
+        {branchPrograms.map((prog, idx) => (
+          <ProgramCard
+            program={prog}
+            branchBadge="متاح في هذا الفرع"
+            class={
+              idx < 2
+                ? 'md:col-span-6 lg:col-span-6'
+                : idx === 4
+                  ? 'md:col-span-12 lg:col-span-4'
+                  : 'md:col-span-6 lg:col-span-4'
+            }
+            wideOnTablet={idx === 4}
+          />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Weekly Schedule Table (Mobile-friendly) -->
+  <section class="relative py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="rounded-3xl border border-gold-300/20 bg-navy-900/75 p-6 sm:p-8">
+        <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div>
+            <h2 class="font-heading text-2xl font-bold text-white sm:text-3xl">الجدول الأسبوعي — {branch.name}</h2>
+            <p class="mt-1 text-sm text-gold-300">{branch.sessionNote}</p>
+          </div>
+          <a
+            href={`/register?branch=${branch.slug}`}
+            class="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-gold-500 px-5 py-2 text-sm font-bold text-navy-950"
+          >
+            <span>اختر أيامك وسجّل</span>
+          </a>
+        </div>
+
+        <!-- Desktop / Tablet Table -->
+        <div class="mt-6 hidden overflow-x-auto md:block">
+          <table class="w-full text-right text-sm">
+            <thead>
+              <tr class="border-b border-white/15 text-gold-300">
+                <th class="py-3 px-4 font-heading">اليوم</th>
+                <th class="py-3 px-4 font-heading">الوقت</th>
+                <th class="py-3 px-4 font-heading">الأنشطة</th>
+                <th class="py-3 px-4 font-heading">الفئة</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-white/10">
+              {branch.schedule.map((row) => (
+                <tr class="hover:bg-white/5">
+                  <td class="py-3.5 px-4 font-bold text-white">{row.day}</td>
+                  <td class="py-3.5 px-4 text-aqua-300 font-semibold">{row.time}</td>
+                  <td class="py-3.5 px-4 text-slate-200">{row.programs}</td>
+                  <td class="py-3.5 px-4 text-slate-300">{row.group}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Mobile Stacked Schedule Cards -->
+        <div class="mt-6 grid gap-3 md:hidden">
+          {branch.schedule.map((row) => (
+            <div class="rounded-2xl border border-white/10 bg-navy-950/75 p-4">
+              <div class="flex items-center justify-between">
+                <span class="font-heading text-base font-bold text-white">{row.day}</span>
+                <span class="rounded-full bg-aqua-400/15 px-3 py-0.5 text-xs font-bold text-aqua-300">
+                  {row.time}
+                </span>
+              </div>
+              <p class="mt-2 text-xs text-slate-200">{row.programs}</p>
+              <p class="mt-1 text-[11px] text-gold-300">{row.group}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Facilities -->
+  <section class="relative py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <h2 class="font-heading text-2xl font-bold text-white sm:text-3xl">المرافق والتجهيزات في {branch.name}</h2>
+      <p class="mt-2 text-sm text-slate-300">
+        صور توضيحية للمرافق لحين رفع صور الفرع الحقيقية في <code dir="ltr" class="rounded bg-white/10 px-1.5 py-0.5 text-xs text-gold-300">/assets/real/{branch.slug}</code>.
+      </p>
+
+      <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {branch.facilities.map((fac) => {
+          const fMedia = FACILITY_MEDIA[fac.imageKey];
+          return (
+            <article class="glass-card overflow-hidden rounded-2xl">
+              <div class="aspect-[16/10] overflow-hidden">
+                <Picture
+                  src={fMedia.src}
+                  formats={['avif', 'webp']}
+                  widths={[420, 720]}
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  alt={fMedia.alt}
+                  loading="lazy"
+                  class="photo-graded h-full w-full object-cover"
+                />
+              </div>
+              <div class="p-5">
+                <h3 class="font-heading text-lg font-bold text-white">{fac.title}</h3>
+                <p class="mt-1.5 text-xs leading-relaxed text-slate-300 sm:text-sm">{fac.description}</p>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- Map + "كيف توصل" Directions -->
+  <section class="relative py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="grid gap-8 rounded-3xl border border-aqua-400/25 bg-navy-900/75 p-6 sm:p-8 lg:grid-cols-12">
+        <div class="lg:col-span-5 flex flex-col justify-between">
+          <div>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-aqua-400/15 px-3 py-1 text-xs font-bold text-aqua-300">
+              كيف توصل للفرع
+            </span>
+            <h2 class="mt-3 font-heading text-2xl font-bold text-white">وصف الوصول إلى {branch.name}</h2>
+            <ol class="mt-5 space-y-3 text-sm text-slate-200">
+              {branch.directions.map((step, i) => (
+                <li class="flex items-start gap-3">
+                  <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gold-500/20 font-heading text-xs font-bold text-gold-300">
+                    {'١٢٣٤٥'[i]}
+                  </span>
+                  <span>{step}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div class="mt-6">
+            <a
+              href={branch.mapUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-gold-500 px-5 py-2.5 text-sm font-bold text-navy-950"
+            >
+              <Icon name="map-pin" class="h-4 w-4" />
+              <span>الانتقال عبر خرائط جوجل</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 overflow-hidden rounded-2xl border border-white/12 bg-navy-950">
+          <iframe
+            title={`خريطة ${branch.name}`}
+            src={mapEmbedSrc}
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            class="h-72 w-full border-0 lg:h-full lg:min-h-[320px]"
+          ></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Branch-Specific Pricing -->
+  <section class="relative py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <h2 class="font-heading text-2xl font-bold text-white sm:text-3xl">الأسعار في {branch.name}</h2>
+
+      {branch.hasPublicPricing ? (
+        <div class="mt-6 grid gap-6 lg:grid-cols-3">
+          {QAIRAWAN_PRICING.map((plan) => (
+            <article class="glass-card flex flex-col justify-between rounded-2xl p-6">
+              <div>
+                <span class="rounded-full bg-gold-500/15 px-3 py-1 text-xs font-bold text-gold-300">
+                  {plan.badge}
+                </span>
+                <h3 class="mt-4 font-heading text-xl font-bold text-white">{plan.title}</h3>
+                <p class="mt-3 font-heading text-3xl font-bold text-gold-300">
+                  {plan.price} <span class="text-sm font-medium text-slate-300">{plan.unit}</span>
+                </p>
+                <ul class="mt-4 space-y-2 text-xs text-slate-200 sm:text-sm">
+                  {plan.details.map((d) => (
+                    <li class="flex items-start gap-2">
+                      <Icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-aqua-300" />
+                      <span>{d}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <a
+                href={buildWhatsAppUrl(
+                  branch.whatsappNumber,
+                  `السلام عليكم، أبغى أسجل في "${plan.title}" في ${branch.name}`
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-wa-lead
+                data-wa-branch={branch.id}
+                data-wa-program={plan.title}
+                class="mt-6 inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-bold text-navy-950"
+              >
+                <Icon name="whatsapp" class="h-4 w-4" />
+                <span>سجّل الآن</span>
+              </a>
+            </article>
+          ))}
+        </div>
+      ) : (
+        <div class="mt-6 flex flex-col items-start justify-between gap-5 rounded-3xl border border-gold-300/30 bg-navy-900/75 p-6 sm:flex-row sm:items-center sm:p-8">
+          <div>
+            <h3 class="font-heading text-2xl font-bold text-gold-300">{branch.pricingNote}</h3>
+            <p class="mt-2 text-sm text-slate-300">
+              فريق القبول في فرع طويق يوضح لك الباقات المتاحة لكل نشاط ويساعدك في اختيار الأيام المناسبة.
+            </p>
+          </div>
+          <a
+            href={buildWhatsAppUrl(
+              branch.whatsappNumber,
+              'السلام عليكم، أبغى معرفة أسعار الاشتراكات في فرع طويق'
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-wa-lead
+            data-wa-branch="tuwaiq"
+            data-wa-program="pricing"
+            class="inline-flex min-h-[52px] shrink-0 items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-6 py-3 text-sm font-bold text-navy-950"
+          >
+            <Icon name="whatsapp" class="h-5 w-5" />
+            <span>واتساب أسعار طويق ({branch.phoneDisplay})</span>
+          </a>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- Branch Gallery & FAQ -->
+  <section class="relative py-12 sm:py-16">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between gap-4 mb-8">
+        <h2 class="font-heading text-2xl font-bold text-white sm:text-3xl">صور من {branch.name}</h2>
+        <a href="/gallery" class="text-sm font-bold text-gold-300 hover:underline">المعرض الكامل</a>
+      </div>
+      <Gallery items={branchGallery} />
+    </div>
+  </section>
+
+  <section class="relative py-12 sm:py-16">
+    <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+      <h2 class="font-heading text-2xl font-bold text-white text-center mb-8 sm:text-3xl">
+        أسئلة شائعة حول {branch.name}
+      </h2>
+      <FAQ items={branchFaq} />
+    </div>
+  </section>
+
+  <CTABand
+    title={`جاهزون لاستقبال طفلك في ${branch.name}`}
+    subtitle={`سجّل مباشرة عبر واتساب ${branch.name} أو اختر الفرع والموعد من نموذج التسجيل السريع.`}
+  />
+</BaseLayout>

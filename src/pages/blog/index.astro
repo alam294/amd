@@ -1,0 +1,263 @@
+---
+import { getCollection } from 'astro:content';
+import { Picture } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import Section from '@/components/Section.astro';
+import PostCard from '@/components/PostCard.astro';
+import CTABand from '@/components/CTABand.astro';
+import Icon from '@/components/Icon.astro';
+import { BLOG_CATEGORIES } from '@/data/academy';
+import { BLOG_COVERS } from '@/data/media';
+
+const allPosts = (await getCollection('blog')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+const featuredPost = allPosts.find((p) => p.data.featured) ?? allPosts[0];
+const featuredCover = BLOG_COVERS[featuredPost.data.cover] ?? BLOG_COVERS.swimming;
+const gridPosts = allPosts.filter((p) => p.data.slug !== featuredPost.data.slug);
+---
+
+<BaseLayout
+  title="المدونة | أدلة ونصائح للأهالي حول رياضة الأطفال — أكاديمية عالم المواهب"
+  description="مقالات عملية ومفيدة للأمهات والآباء في الرياض حول تعليم السباحة، الكاراتيه، كرة القدم، الجمباز، واختيار الرياضة المناسبة للطفل."
+  canonicalPath="/blog"
+>
+  <PageHero
+    badge="مدونة عالم المواهب"
+    title="مقالات وأدلة للأمهات والآباء"
+    subtitle="نصائح عملية تساعدك على اختيار الرياضة الأنسب لطفلك وتجهيزه لرحلة مليئة بالثقة والنشاط."
+    breadcrumbs={[
+      { label: 'الرئيسية', href: '/' },
+      { label: 'المدونة' },
+    ]}
+  />
+
+  <Section>
+    <!-- Featured Post Hero -->
+    <article class="reveal mb-12 overflow-hidden rounded-3xl border border-gold-400/35 bg-navy-900/90 shadow-2xl">
+      <div class="grid lg:grid-cols-12">
+        <a href={`/blog/${featuredPost.data.slug}`} class="relative min-h-[260px] overflow-hidden lg:col-span-6 block">
+          <Picture
+            src={featuredCover.src}
+            formats={['avif', 'webp']}
+            widths={[540, 960]}
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            alt={featuredPost.data.coverAlt}
+            loading="eager"
+            class="photo-graded h-full w-full object-cover"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/25 to-transparent lg:bg-gradient-to-l"></div>
+          <span class="absolute top-4 right-4 rounded-full bg-gold-500 px-3.5 py-1 text-xs font-bold text-navy-950">
+            مقال مميز • {featuredPost.data.category}
+          </span>
+        </a>
+
+        <div class="flex flex-col justify-between p-6 sm:p-9 lg:col-span-6">
+          <div>
+            <div class="flex flex-wrap items-center gap-3 text-xs text-slate-400">
+              <span>{featuredPost.data.readingTime}</span>
+              <span>•</span>
+              <span>{featuredPost.data.author}</span>
+            </div>
+            <h2 class="mt-3 font-heading text-2xl font-bold leading-snug text-white sm:text-3xl">
+              <a href={`/blog/${featuredPost.data.slug}`} class="hover:text-gold-300 transition-colors">
+                {featuredPost.data.title}
+              </a>
+            </h2>
+            <p class="mt-4 text-sm leading-relaxed text-slate-200 sm:text-base">
+              {featuredPost.data.description}
+            </p>
+          </div>
+
+          <div class="mt-6 flex items-center gap-3">
+            <a
+              href={`/blog/${featuredPost.data.slug}`}
+              class="inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-gradient-to-l from-gold-500 to-gold-300 px-6 py-2.5 text-sm font-bold text-navy-950"
+            >
+              <span>اقرأ الدليل الكامل</span>
+              <Icon name="arrow-left" class="h-4 w-4" />
+            </a>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Search + Category Chips Filter -->
+    <div class="mb-8 space-y-4 rounded-2xl border border-white/12 bg-navy-900/65 p-5">
+      <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div class="relative flex-1 max-w-md">
+          <Icon name="search" class="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            id="blog-search-input"
+            type="search"
+            placeholder="ابحث في المقالات (مثال: السباحة، الكاراتيه، البنات)..."
+            aria-label="ابحث في المقالات"
+            class="min-h-[48px] w-full rounded-xl border border-white/15 bg-navy-950/80 pr-10 pl-4 text-sm text-white placeholder:text-slate-400 focus:border-gold-300 focus:outline-none"
+          />
+        </div>
+
+        <a
+          href="/rss.xml"
+          class="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-bold text-aqua-300 hover:border-aqua-300/40"
+        >
+          <span>خلاصة RSS</span>
+        </a>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          data-blog-cat="all"
+          class="min-h-[40px] rounded-xl bg-gold-500 px-3.5 py-1.5 text-xs font-bold text-navy-950 cursor-pointer"
+        >
+          الكل ({allPosts.length})
+        </button>
+        {BLOG_CATEGORIES.map((cat) => (
+          <div class="inline-flex items-center gap-1">
+            <button
+              type="button"
+              data-blog-cat={cat.name}
+              class="min-h-[40px] rounded-xl border border-white/12 bg-white/5 px-3.5 py-1.5 text-xs font-bold text-slate-200 hover:border-gold-300/40 cursor-pointer"
+            >
+              {cat.name}
+            </button>
+            <a
+              href={`/blog/category/${cat.slug}`}
+              aria-label={`صفحة تصنيف ${cat.name}`}
+              class="sr-only"
+            >
+              {cat.name}
+            </a>
+          </div>
+        ))}
+      </div>
+
+      <!-- Direct Category Archive Links -->
+      <div class="flex flex-wrap items-center gap-3 pt-1 text-xs text-slate-400">
+        <span>تصفح صفحات التصنيف:</span>
+        {BLOG_CATEGORIES.map((cat) => (
+          <a href={`/blog/category/${cat.slug}`} class="text-aqua-300 hover:underline">
+            {cat.name}
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <!-- Posts Grid (Client-side filter, search & pagination) -->
+    <div id="blog-cards-grid" class="grid gap-6 md:grid-cols-2">
+      {gridPosts.map((post) => (
+        <div
+          data-blog-item
+          data-category={post.data.category}
+          data-tags={post.data.tags.join(' ')}
+          data-search={`${post.data.title} ${post.data.description} ${post.data.category} ${post.data.tags.join(' ')}`}
+        >
+          <PostCard
+            slug={post.data.slug}
+            title={post.data.title}
+            description={post.data.description}
+            category={post.data.category}
+            date={post.data.date}
+            readingTime={post.data.readingTime}
+            coverKey={post.data.cover}
+            coverAlt={post.data.coverAlt}
+          />
+        </div>
+      ))}
+    </div>
+
+    <p id="blog-empty-msg" class="hidden rounded-2xl border border-white/10 bg-navy-900/50 p-8 text-center text-sm text-slate-300">
+      لم نجد مقالات مطابقة لبحثك. جرّب كلمة أخرى أو اختر «الكل».
+    </p>
+
+    <!-- Pagination -->
+    <div id="blog-pagination" class="mt-10 flex items-center justify-center gap-2"></div>
+  </Section>
+
+  <CTABand />
+</BaseLayout>
+
+<script>
+  function initBlogDirectory() {
+    const searchInput = document.getElementById('blog-search-input') as HTMLInputElement | null;
+    const catBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-blog-cat]'));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-blog-item]'));
+    const emptyMsg = document.getElementById('blog-empty-msg');
+    const paginationEl = document.getElementById('blog-pagination');
+    if (!cards.length) return;
+
+    const perPage = 4;
+    let activeCat = 'all';
+    let currentPage = 1;
+
+    function render() {
+      const q = (searchInput?.value || '').trim().toLowerCase();
+      const matched = cards.filter((card) => {
+        const cat = card.dataset.category || '';
+        const tags = card.dataset.tags || '';
+        const haystack = (card.dataset.search || '').toLowerCase();
+        const catOk = activeCat === 'all' || cat === activeCat || tags.includes(activeCat);
+        const searchOk = !q || haystack.includes(q);
+        return catOk && searchOk;
+      });
+
+      const totalPages = Math.max(1, Math.ceil(matched.length / perPage));
+      if (currentPage > totalPages) currentPage = totalPages;
+      const start = (currentPage - 1) * perPage;
+      const end = start + perPage;
+
+      cards.forEach((c) => c.classList.add('hidden'));
+      matched.slice(start, end).forEach((c) => c.classList.remove('hidden'));
+      emptyMsg?.classList.toggle('hidden', matched.length > 0);
+
+      if (paginationEl) {
+        paginationEl.innerHTML = '';
+        if (totalPages > 1) {
+          for (let p = 1; p <= totalPages; p++) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.textContent = String(p).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)]);
+            btn.className = `h-11 w-11 rounded-xl text-sm font-bold transition-colors cursor-pointer ${
+              p === currentPage
+                ? 'bg-gold-500 text-navy-950'
+                : 'border border-white/15 bg-white/5 text-white hover:border-gold-300/40'
+            }`;
+            btn.addEventListener('click', () => {
+              currentPage = p;
+              render();
+              window.scrollTo({ top: 420, behavior: 'smooth' });
+            });
+            paginationEl.appendChild(btn);
+          }
+        }
+      }
+    }
+
+    catBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCat = btn.dataset.blogCat || 'all';
+        currentPage = 1;
+        catBtns.forEach((b) => {
+          const on = b === btn;
+          b.className = `min-h-[40px] rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors cursor-pointer ${
+            on
+              ? 'bg-gold-500 text-navy-950'
+              : 'border border-white/12 bg-white/5 text-slate-200 hover:border-gold-300/40'
+          }`;
+        });
+        render();
+      });
+    });
+
+    searchInput?.addEventListener('input', () => {
+      currentPage = 1;
+      render();
+    });
+
+    render();
+  }
+
+  document.addEventListener('astro:page-load', initBlogDirectory);
+</script>

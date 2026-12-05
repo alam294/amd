@@ -1,0 +1,51 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Icon from '@/components/Icon.astro';
+---
+
+<BaseLayout
+  title="الصفحة خارج الملعب! (404) | أكاديمية عالم المواهب الرياضية"
+  description="عذرًا، الصفحة التي تبحث عنها غير متوفرة. ارجع إلى الرئيسية أو تصفح برامجنا الرياضية في الرياض."
+  canonicalPath="/404"
+  noIndex={true}
+>
+  <section class="relative overflow-hidden py-20 sm:py-28">
+    <div class="starfield-layer pointer-events-none absolute inset-0 opacity-70" aria-hidden="true"></div>
+
+    <div class="relative mx-auto max-w-2xl px-4 text-center sm:px-6">
+      <div class="mx-auto flex h-24 w-24 items-center justify-center rounded-full border-2 border-gold-400/60 bg-navy-900 shadow-[0_0_40px_rgba(245,184,46,0.25)]">
+        <Icon name="football" class="h-11 w-11 text-gold-300" />
+      </div>
+
+      <p class="mt-6 font-heading text-5xl font-bold text-gold-300 sm:text-6xl" dir="ltr">404</p>
+      <h1 class="mt-3 font-heading text-3xl font-bold text-white sm:text-4xl">
+        الصفحة دي خارج الملعب!
+      </h1>
+      <p class="mt-4 text-base leading-relaxed text-slate-300">
+        يبدو أن الرابط الذي طلبته غير موجود أو تم نقله. لا تقلق، يمكنك العودة إلى الميدان واكتشاف برامجنا أو التسجيل مباشرة.
+      </p>
+
+      <div class="mt-8 flex flex-col items-stretch justify-center gap-3.5 sm:flex-row sm:items-center">
+        <a
+          href="/"
+          class="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-l from-gold-500 to-gold-300 px-6 py-3 text-sm font-bold text-navy-950"
+        >
+          <span>العودة للرئيسية</span>
+        </a>
+        <a
+          href="/programs"
+          class="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/5 px-6 py-3 text-sm font-bold text-white hover:border-gold-300/40"
+        >
+          <span>استكشف البرامج</span>
+        </a>
+        <a
+          href="/register"
+          class="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border border-emerald-400/35 bg-emerald-500/15 px-6 py-3 text-sm font-bold text-emerald-300"
+        >
+          <Icon name="whatsapp" class="h-4 w-4" />
+          <span>سجّل الآن</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

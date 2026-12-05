@@ -1,0 +1,47 @@
+---
+import Icon from './Icon.astro';
+import { BRANCHES, buildWhatsAppUrl } from '@/data/academy';
+---
+
+<section class="relative py-16 sm:py-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="reveal relative overflow-hidden rounded-3xl border border-gold-400/35 bg-gradient-to-br from-navy-800 via-navy-900 to-navy-950 p-8 text-center shadow-[0_24px_70px_rgba(3,12,34,0.8)] sm:p-12 lg:p-16">
+      <div class="starfield-layer pointer-events-none absolute inset-0 opacity-60" aria-hidden="true"></div>
+      <div
+        class="pointer-events-none absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-gold-500/20 blur-[100px]"
+        aria-hidden="true"
+      ></div>
+
+      <div class="relative mx-auto max-w-2xl">
+        <span class="inline-flex items-center gap-1.5 rounded-full border border-gold-300/30 bg-gold-500/15 px-4 py-1 text-xs font-bold text-gold-300">
+          التسجيل متاح الآن
+        </span>
+        <h2 class="mt-4 font-heading text-3xl font-bold text-white sm:text-5xl">
+          ابدأ رحلة طفلك اليوم
+        </h2>
+        <p class="mt-4 text-base text-slate-200 sm:text-lg">
+          اختر الفرع الأقرب لك وتواصل معنا عبر واتساب لحجز مقعد طفلك خلال أقل من ٣٠ ثانية.
+        </p>
+
+        <div class="mt-8 flex flex-col items-stretch justify-center gap-4 sm:flex-row sm:items-center">
+          {BRANCHES.map((branch, idx) => (
+            <a
+              href={buildWhatsAppUrl(branch.whatsappNumber)}
+              target="_blank"
+              rel="noopener noreferrer"
+              class={`inline-flex min-h-[56px] items-center justify-center gap-2.5 rounded-2xl px-7 py-3.5 text-base font-bold transition-all duration-200 hover:-translate-y-0.5 ${
+                idx === 0
+                  ? 'bg-gradient-to-l from-gold-500 to-gold-300 text-navy-950 shadow-[0_12px_32px_rgba(245,184,46,0.35)]'
+                  : 'border border-emerald-400/45 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25'
+              }`}
+            >
+              <Icon name="whatsapp" class="h-5 w-5 shrink-0" />
+              <span>واتساب {branch.name}</span>
+              <span dir="ltr" class="text-xs opacity-85">({branch.phoneDisplay})</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

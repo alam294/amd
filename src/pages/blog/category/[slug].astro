@@ -1,0 +1,85 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import Section from '@/components/Section.astro';
+import PostCard from '@/components/PostCard.astro';
+import CTABand from '@/components/CTABand.astro';
+import { BLOG_CATEGORIES, type BlogCategoryMeta } from '@/data/academy';
+
+export function getStaticPaths() {
+  return BLOG_CATEGORIES.map((category) => ({
+    params: { slug: category.slug },
+    props: { category },
+  }));
+}
+
+interface Props {
+  category: BlogCategoryMeta;
+}
+
+const { category } = Astro.props;
+const allPosts = (await getCollection('blog')).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+const filteredPosts = allPosts.filter(
+  (p) => p.data.category === category.name || p.data.tags.includes(category.name)
+);
+---
+
+<BaseLayout
+  title={`تصنيف: ${category.name} | مدونة أكاديمية عالم المواهب الرياضية`}
+  description={category.description}
+  canonicalPath={`/blog/category/${category.slug}`}
+>
+  <PageHero
+    badge="تصنيف المدونة"
+    title={category.name}
+    subtitle={category.description}
+    breadcrumbs={[
+      { label: 'الرئيسية', href: '/' },
+      { label: 'المدونة', href: '/blog' },
+      { label: category.name },
+    ]}
+  />
+
+  <Section>
+    <div class="mb-8 flex flex-wrap items-center gap-2">
+      <a
+        href="/blog"
+        class="min-h-[40px] inline-flex items-center rounded-xl border border-white/12 bg-white/5 px-3.5 py-1.5 text-xs font-bold text-slate-200 hover:border-gold-300/40"
+      >
+        كل المقالات
+      </a>
+      {BLOG_CATEGORIES.map((c) => (
+        <a
+          href={`/blog/category/${c.slug}`}
+          class={`min-h-[40px] inline-flex items-center rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors ${
+            c.slug === category.slug
+              ? 'bg-gold-500 text-navy-950'
+              : 'border border-white/12 bg-white/5 text-slate-200 hover:border-gold-300/40'
+          }`}
+        >
+          {c.name}
+        </a>
+      ))}
+    </div>
+
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {filteredPosts.map((post) => (
+        <PostCard
+          slug={post.data.slug}
+          title={post.data.title}
+          description={post.data.description}
+          category={post.data.category}
+          date={post.data.date}
+          readingTime={post.data.readingTime}
+          coverKey={post.data.cover}
+          coverAlt={post.data.coverAlt}
+        />
+      ))}
+    </div>
+  </Section>
+
+  <CTABand />
+</BaseLayout>

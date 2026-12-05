@@ -1,0 +1,173 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import Section from '@/components/Section.astro';
+import FAQ from '@/components/FAQ.astro';
+import CTABand from '@/components/CTABand.astro';
+import Icon from '@/components/Icon.astro';
+import {
+  BRANCHES,
+  QAIRAWAN_PRICING,
+  PRICING_INCLUSIONS,
+  buildWhatsAppUrl,
+} from '@/data/academy';
+import { FAQ_GROUPS } from '@/data/faq';
+
+const tuwaiq = BRANCHES.find((b) => b.id === 'tuwaiq')!;
+const qairawan = BRANCHES.find((b) => b.id === 'qairawan')!;
+---
+
+<BaseLayout
+  title="الأسعار والاشتراكات | أكاديمية عالم المواهب الرياضية"
+  description="أسعار الاشتراكات في فرع القيروان (٤٥٠ ريال/شهر للأطفال وسباحة البنات والجمباز، ٧٠٠ ريال لسباحة السيدات شامل الضريبة) والتواصل المباشر لمعرفة أسعار فرع طويق."
+  canonicalPath="/pricing"
+>
+  <PageHero
+    badge="شفافية ووضوح"
+    title="الباقات والأسعار"
+    subtitle="باقات شهرية شاملة الضريبة في فرع القيروان، وتواصل مباشر وسريع لمعرفة باقات فرع طويق."
+    breadcrumbs={[
+      { label: 'الرئيسية', href: '/' },
+      { label: 'الأسعار' },
+    ]}
+  />
+
+  <Section>
+    <!-- Qairawan Pricing -->
+    <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <span class="rounded-full bg-gold-500/15 px-3 py-1 text-xs font-bold text-gold-300">
+          شمال الرياض
+        </span>
+        <h2 class="mt-2 font-heading text-2xl font-bold text-white sm:text-3xl">
+          أسعار فرع القيروان (مجمع مدارس المتقدمة)
+        </h2>
+      </div>
+      <a href="/branches/qairawan" class="text-sm font-bold text-aqua-300 hover:underline">
+        صفحة فرع القيروان ←
+      </a>
+    </div>
+
+    <div class="grid gap-6 lg:grid-cols-3">
+      {QAIRAWAN_PRICING.map((plan) => (
+        <article
+          class={`reveal relative flex flex-col justify-between rounded-3xl p-6 sm:p-7 ${
+            plan.featured
+              ? 'border-2 border-gold-400/70 bg-gradient-to-b from-navy-800/95 to-navy-950/95 shadow-[0_20px_50px_rgba(245,184,46,0.16)]'
+              : 'glass-card'
+          }`}
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span
+                class={`rounded-full px-3 py-1 text-xs font-bold ${
+                  plan.featured
+                    ? 'bg-gold-500 text-navy-950'
+                    : 'border border-aqua-400/30 bg-aqua-400/10 text-aqua-300'
+                }`}
+              >
+                {plan.badge}
+              </span>
+              <span class="text-xs text-slate-400">شامل الضريبة</span>
+            </div>
+
+            <h3 class="mt-5 font-heading text-xl font-bold text-white">{plan.title}</h3>
+
+            <div class="mt-4 flex items-baseline gap-2">
+              <span class="font-heading text-4xl font-bold text-gold-300">{plan.price}</span>
+              <span class="text-sm font-medium text-slate-300">{plan.unit}</span>
+            </div>
+
+            <ul class="mt-6 space-y-3 border-t border-white/10 pt-5 text-sm text-slate-200">
+              {plan.details.map((item) => (
+                <li class="flex items-start gap-2.5">
+                  <Icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-aqua-300" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <a
+            href={buildWhatsAppUrl(
+              qairawan.whatsappNumber,
+              `السلام عليكم، أبغى أسجل في باقة "${plan.title}" في فرع القيروان`
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-wa-lead
+            data-wa-branch="qairawan"
+            data-wa-program={plan.title}
+            class={`mt-7 inline-flex min-h-[50px] items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm font-bold transition-transform hover:scale-[1.02] ${
+              plan.featured
+                ? 'bg-gradient-to-l from-gold-500 to-gold-300 text-navy-950 shadow-lg'
+                : 'border border-gold-300/35 bg-white/5 text-white hover:bg-gold-500/15 hover:text-gold-300'
+            }`}
+          >
+            <Icon name="whatsapp" class="h-5 w-5" />
+            <span>سجّل في هذه الباقة</span>
+          </a>
+        </article>
+      ))}
+    </div>
+
+    <!-- Tuwaiq Branch Card -->
+    <div class="mt-12 rounded-3xl border border-aqua-400/30 bg-navy-900/75 p-6 sm:p-8 flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+      <div>
+        <span class="rounded-full bg-aqua-400/15 px-3 py-1 text-xs font-bold text-aqua-300">
+          غرب الرياض — فرع طويق
+        </span>
+        <h2 class="mt-3 font-heading text-2xl font-bold text-white sm:text-3xl">
+          {tuwaiq.pricingNote}
+        </h2>
+        <p class="mt-2 max-w-2xl text-sm leading-relaxed text-slate-300">
+          {tuwaiq.address}. راسل فريق القبول في فرع طويق عبر واتساب لمعرفة الباقات المتاحة حسب النشاط والأيام المختارة.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3 shrink-0">
+        <a
+          href={buildWhatsAppUrl(
+            tuwaiq.whatsappNumber,
+            'السلام عليكم، أبغى معرفة أسعار الاشتراكات في فرع طويق'
+          )}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-wa-lead
+          data-wa-branch="tuwaiq"
+          data-wa-program="pricing"
+          class="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-6 py-3 text-sm font-bold text-navy-950"
+        >
+          <Icon name="whatsapp" class="h-5 w-5" />
+          <span>واتساب فرع طويق ({tuwaiq.phoneDisplay})</span>
+        </a>
+        <a
+          href="/branches/tuwaiq"
+          class="inline-flex min-h-[52px] items-center justify-center rounded-2xl border border-white/20 px-5 py-3 text-sm font-bold text-white"
+        >
+          تفاصيل فرع طويق
+        </a>
+      </div>
+    </div>
+
+    <!-- What's Included -->
+    <div class="mt-14 glass-card rounded-3xl p-6 sm:p-8">
+      <h2 class="font-heading text-2xl font-bold text-white">ماذا يشمل الاشتراك؟</h2>
+      <div class="mt-6 grid gap-4 sm:grid-cols-2">
+        {PRICING_INCLUSIONS.map((inc) => (
+          <div class="flex items-start gap-3 rounded-2xl border border-white/10 bg-navy-950/60 p-4">
+            <Icon name="check" class="mt-0.5 h-5 w-5 shrink-0 text-gold-300" />
+            <p class="text-sm leading-relaxed text-slate-200">{inc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Pricing FAQ -->
+    <div class="mt-14 max-w-4xl mx-auto">
+      <h2 class="font-heading text-2xl font-bold text-white text-center mb-8">أسئلة حول الأسعار والدفع</h2>
+      <FAQ items={[...FAQ_GROUPS[5].items, ...FAQ_GROUPS[0].items]} />
+    </div>
+  </Section>
+
+  <CTABand />
+</BaseLayout>

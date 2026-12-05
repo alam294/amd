@@ -1,0 +1,114 @@
+---
+import { Picture } from 'astro:assets';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import Section from '@/components/Section.astro';
+import ProgramCard from '@/components/ProgramCard.astro';
+import CTABand from '@/components/CTABand.astro';
+import Icon from '@/components/Icon.astro';
+import { PROGRAMS } from '@/data/programs';
+import { PROGRAM_MEDIA } from '@/data/media';
+
+const swimming = PROGRAMS.find((p) => p.slug === 'swimming')!;
+const otherPrograms = PROGRAMS.filter((p) => p.slug !== 'swimming');
+const swimMedia = PROGRAM_MEDIA.swimming;
+
+const bentoSpans = [
+  'md:col-span-6 lg:col-span-6',
+  'md:col-span-6 lg:col-span-6',
+  'md:col-span-6 lg:col-span-4',
+  'md:col-span-6 lg:col-span-4',
+  'md:col-span-12 lg:col-span-4',
+];
+---
+
+<BaseLayout
+  title="البرامج الرياضية للأطفال في الرياض | أكاديمية عالم المواهب الرياضية"
+  description="تعرّف على برامج أكاديمية عالم المواهب في الرياض: السباحة، الكاراتيه، كرة القدم، الجمباز، اللياقة البدنية، وبرامج متنوعة للأولاد والبنات من عمر ٣ سنوات."
+  canonicalPath="/programs"
+>
+  <PageHero
+    badge="٦ مسارات رياضية متكاملة"
+    title="البرامج التدريبية للأطفال من ٣ سنوات"
+    subtitle="برامج مدروسة لبناء الثقة واللياقة والانضباط لدى البنين والبنات في فرعي طويق والقيروان بالرياض."
+    breadcrumbs={[
+      { label: 'الرئيسية', href: '/' },
+      { label: 'البرامج' },
+    ]}
+  />
+
+  <Section>
+    <!-- Swimming Flagship Banner -->
+    <article class="reveal mb-10 overflow-hidden rounded-3xl border border-gold-400/40 bg-navy-900/90 shadow-2xl">
+      <div class="grid lg:grid-cols-12">
+        <div class="relative min-h-[260px] overflow-hidden lg:col-span-6">
+          <Picture
+            src={swimMedia.src}
+            formats={['avif', 'webp']}
+            widths={[540, 960]}
+            sizes="(max-width: 1024px) 100vw, 50vw"
+            alt={swimMedia.alt}
+            loading="eager"
+            class="photo-graded h-full w-full object-cover"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/30 to-transparent lg:bg-gradient-to-l"></div>
+          <span class="absolute top-4 right-4 rounded-full bg-gold-500 px-3.5 py-1 text-xs font-bold text-navy-950">
+            البرنامج الرئيسي • الأكثر طلبًا
+          </span>
+        </div>
+
+        <div class="flex flex-col justify-between p-6 sm:p-9 lg:col-span-6">
+          <div>
+            <div class="flex items-center gap-3">
+              <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-aqua-400/15 text-aqua-300">
+                <Icon name="swim" class="h-6 w-6" />
+              </span>
+              <div>
+                <h2 class="font-heading text-2xl font-bold text-white sm:text-3xl">{swimming.title}</h2>
+                <p class="text-xs font-semibold text-gold-300">{swimming.ageRange}</p>
+              </div>
+            </div>
+            <p class="mt-4 text-base leading-relaxed text-slate-200">{swimming.benefit}</p>
+            <ul class="mt-5 grid gap-2.5 text-sm text-slate-300 sm:grid-cols-2">
+              {swimming.highlights.map((h) => (
+                <li class="flex items-start gap-2">
+                  <Icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-aqua-300" />
+                  <span>{h}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="mt-7 flex flex-wrap gap-3">
+            <a
+              href="/programs/swimming"
+              class="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-l from-gold-500 to-gold-300 px-6 py-3 text-sm font-bold text-navy-950"
+            >
+              <span>استكشف برنامج السباحة</span>
+              <Icon name="arrow-left" class="h-4 w-4" />
+            </a>
+            <a
+              href="/women"
+              class="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-2xl border border-aqua-400/35 bg-aqua-400/10 px-5 py-3 text-sm font-bold text-aqua-300"
+            >
+              <span>برنامج المدربات</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- Other 5 Programs in Symmetrical Bento Grid -->
+    <div class="grid gap-6 md:grid-cols-12">
+      {otherPrograms.map((prog, idx) => (
+        <ProgramCard
+          program={prog}
+          class={bentoSpans[idx] ?? 'md:col-span-6 lg:col-span-4'}
+          wideOnTablet={idx === 4}
+        />
+      ))}
+    </div>
+  </Section>
+
+  <CTABand />
+</BaseLayout>

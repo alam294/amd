@@ -1,0 +1,282 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import Section from '@/components/Section.astro';
+import Icon from '@/components/Icon.astro';
+import { BRANCHES } from '@/data/academy';
+import { PROGRAMS } from '@/data/programs';
+
+const ageOptions = [
+  '٣ – ٤ سنوات',
+  '٥ – ٦ سنوات',
+  '٧ – ٩ سنوات',
+  '١٠ – ١٢ سنة',
+  'أكثر من ١٢ سنة / سيدات',
+];
+
+const programOptions = [
+  ...PROGRAMS.map((p) => p.title),
+  'سباحة بنات (برنامج المدربات)',
+  'سباحة سيدات (برنامج المدربات)',
+  'جمباز بنات (برنامج المدربات)',
+];
+---
+
+<BaseLayout
+  title="التسجيل السريع | أكاديمية عالم المواهب الرياضية"
+  description="سجّل طفلك في أكاديمية عالم المواهب الرياضية خلال أقل من ٣٠ ثانية: اختر الفرع والبرنامج والعمر والأيام المفضلة وتوجه مباشرة لواتساب الفرع."
+  canonicalPath="/register"
+>
+  <PageHero
+    badge="أقل من ٣٠ ثانية"
+    title="نموذج التسجيل السريع"
+    subtitle="عبّئ البيانات التالية وسيتم تجهيز رسالة واتساب مرتبة وموجهة مباشرة إلى إدارة الفرع المختار."
+    breadcrumbs={[
+      { label: 'الرئيسية', href: '/' },
+      { label: 'التسجيل' },
+    ]}
+  />
+
+  <Section containerClass="max-w-3xl">
+    <form
+      id="register-form"
+      novalidate
+      class="glass-card rounded-3xl p-6 sm:p-8 lg:p-10 space-y-6"
+    >
+      <!-- Step 1: Branch -->
+      <div>
+        <label class="block font-heading text-base font-bold text-white mb-3">
+          ١. اختر الفرع <span class="text-gold-300">*</span>
+        </label>
+        <div class="grid gap-3 sm:grid-cols-2">
+          {BRANCHES.map((branch) => (
+            <label class="relative flex cursor-pointer items-start gap-3 rounded-2xl border border-white/15 bg-navy-950/75 p-4 transition-colors has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/10">
+              <input
+                type="radio"
+                name="branch"
+                value={branch.id}
+                data-phone={branch.whatsappNumber}
+                data-branch-name={branch.name}
+                class="mt-1 h-4 w-4 shrink-0 appearance-none rounded-full border-2 border-gold-300/60 bg-navy-900 checked:border-gold-400 checked:bg-gold-400 checked:ring-2 checked:ring-gold-300/40 cursor-pointer"
+              />
+              <div>
+                <p class="font-heading text-sm font-bold text-white">{branch.name}</p>
+                <p class="mt-0.5 text-xs text-aqua-300">{branch.shortName}</p>
+                <p class="mt-1 text-[11px] text-slate-400">{branch.hours[0]}</p>
+              </div>
+            </label>
+          ))}
+        </div>
+        <p id="err-branch" class="mt-1.5 hidden text-xs font-semibold text-rose-400"></p>
+      </div>
+
+      <!-- Step 2: Program -->
+      <div>
+        <label for="reg-program" class="block font-heading text-base font-bold text-white mb-2">
+          ٢. اختر البرنامج الرياضي <span class="text-gold-300">*</span>
+        </label>
+        <select
+          id="reg-program"
+          name="program"
+          class="min-h-[52px] w-full rounded-2xl border border-white/15 bg-navy-950/90 px-4 text-sm text-white focus:border-gold-300 focus:outline-none"
+        >
+          <option value="">— اختر النشاط المطلوب —</option>
+          {programOptions.map((title) => (
+            <option value={title}>{title}</option>
+          ))}
+        </select>
+        <p id="err-program" class="mt-1.5 hidden text-xs font-semibold text-rose-400"></p>
+      </div>
+
+      <!-- Step 3: Child Age -->
+      <div>
+        <label for="reg-age" class="block font-heading text-base font-bold text-white mb-2">
+          ٣. عمر الطفل / الفئة <span class="text-gold-300">*</span>
+        </label>
+        <select
+          id="reg-age"
+          name="age"
+          class="min-h-[52px] w-full rounded-2xl border border-white/15 bg-navy-950/90 px-4 text-sm text-white focus:border-gold-300 focus:outline-none"
+        >
+          <option value="">— اختر الفئة العمرية —</option>
+          {ageOptions.map((age) => (
+            <option value={age}>{age}</option>
+          ))}
+        </select>
+        <p id="err-age" class="mt-1.5 hidden text-xs font-semibold text-rose-400"></p>
+      </div>
+
+      <!-- Step 4: Preferred Days -->
+      <div>
+        <label for="reg-days" class="block font-heading text-base font-bold text-white mb-2">
+          ٤. الأيام المفضلة <span class="text-gold-300">*</span>
+        </label>
+        <select
+          id="reg-days"
+          name="days"
+          class="min-h-[52px] w-full rounded-2xl border border-white/15 bg-navy-950/90 px-4 text-sm text-white focus:border-gold-300 focus:outline-none"
+        >
+          <option value="">— اختر الأيام المناسبة —</option>
+          <option value="الأحد والثلاثاء والخميس (٤–٨ م) — القيروان">الأحد والثلاثاء والخميس (٤–٨ م) — القيروان</option>
+          <option value="الإثنين والأربعاء والخميس (٤–٨ م) — طويق">الإثنين والأربعاء والخميس (٤–٨ م) — طويق</option>
+          <option value="الجمعة والسبت (٣–٨ م) — طويق">الجمعة والسبت (٣–٨ م) — طويق</option>
+          <option value="مرن حسب المواعيد المتاحة">مرن حسب المواعيد المتاحة</option>
+        </select>
+        <p id="err-days" class="mt-1.5 hidden text-xs font-semibold text-rose-400"></p>
+      </div>
+
+      <!-- Step 5: Parent Name -->
+      <div>
+        <label for="reg-parent" class="block font-heading text-base font-bold text-white mb-2">
+          ٥. اسم ولي الأمر <span class="text-gold-300">*</span>
+        </label>
+        <input
+          id="reg-parent"
+          name="parentName"
+          type="text"
+          placeholder="مثال: أم عبدالله أو محمد السبيعي"
+          class="min-h-[52px] w-full rounded-2xl border border-white/15 bg-navy-950/90 px-4 text-sm text-white placeholder:text-slate-500 focus:border-gold-300 focus:outline-none"
+        />
+        <p id="err-parent" class="mt-1.5 hidden text-xs font-semibold text-rose-400"></p>
+      </div>
+
+      <div id="reg-summary-box" class="hidden rounded-2xl border border-emerald-400/35 bg-emerald-500/10 p-4 text-xs leading-relaxed text-emerald-200">
+        <p class="font-bold text-emerald-300">تم تجهيز رسالة الواتساب بنجاح:</p>
+        <p id="reg-summary-text" class="mt-1 whitespace-pre-line text-slate-100"></p>
+      </div>
+
+      <button
+        type="submit"
+        class="inline-flex min-h-[56px] w-full items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-l from-gold-500 to-gold-300 px-6 py-3.5 text-base font-bold text-navy-950 shadow-[0_12px_32px_rgba(245,184,46,0.35)] transition-transform hover:-translate-y-0.5 cursor-pointer"
+      >
+        <Icon name="whatsapp" class="h-5 w-5" />
+        <span>إرسال الطلب وفتح واتساب الفرع</span>
+      </button>
+
+      <p class="text-center text-xs text-slate-400">
+        لا يتم تخزين أي بيانات على خوادم خارجية — تُرسل البيانات مباشرة في محادثة واتساب الرسمية للفرع.
+      </p>
+    </form>
+  </Section>
+</BaseLayout>
+
+<script>
+  function initRegisterForm() {
+    const form = document.getElementById('register-form') as HTMLFormElement | null;
+    if (!form || form.dataset.bound) return;
+    form.dataset.bound = '1';
+
+    const params = new URLSearchParams(window.location.search);
+    const branchParam = params.get('branch');
+    const programParam = params.get('program');
+    if (branchParam) {
+      const radio = form.querySelector<HTMLInputElement>(`input[name="branch"][value="${branchParam}"]`);
+      if (radio) radio.checked = true;
+    }
+    if (programParam) {
+      const sel = document.getElementById('reg-program') as HTMLSelectElement | null;
+      if (sel) sel.value = programParam;
+    }
+
+    const setErr = (id: string, msg: string) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.toggle('hidden', !msg);
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const branchInput = form.querySelector<HTMLInputElement>('input[name="branch"]:checked');
+      const programEl = document.getElementById('reg-program') as HTMLSelectElement;
+      const ageEl = document.getElementById('reg-age') as HTMLSelectElement;
+      const daysEl = document.getElementById('reg-days') as HTMLSelectElement;
+      const parentEl = document.getElementById('reg-parent') as HTMLInputElement;
+
+      let valid = true;
+
+      if (!branchInput) {
+        setErr('err-branch', 'يرجى اختيار الفرع الأقرب لك (طويق أو القيروان).');
+        valid = false;
+      } else {
+        setErr('err-branch', '');
+      }
+
+      if (!programEl.value) {
+        setErr('err-program', 'يرجى اختيار البرنامج الرياضي المطلوب.');
+        valid = false;
+      } else {
+        setErr('err-program', '');
+      }
+
+      if (!ageEl.value) {
+        setErr('err-age', 'يرجى تحديد الفئة العمرية للطفل.');
+        valid = false;
+      } else {
+        setErr('err-age', '');
+      }
+
+      if (!daysEl.value) {
+        setErr('err-days', 'يرجى اختيار الأيام المفضلة للتدريب.');
+        valid = false;
+      } else {
+        setErr('err-days', '');
+      }
+
+      const parentName = parentEl.value.trim();
+      if (parentName.length < 2) {
+        setErr('err-parent', 'يرجى كتابة اسم ولي الأمر للتواصل.');
+        valid = false;
+      } else {
+        setErr('err-parent', '');
+      }
+
+      if (!valid || !branchInput) return;
+
+      const phone = branchInput.dataset.phone || '966510730747';
+      const branchId = branchInput.value;
+      const branchName = branchInput.dataset.branchName || branchId;
+
+      const message = [
+        'السلام عليكم، أبغى أسجل في أكاديمية عالم المواهب الرياضية:',
+        `• الفرع: ${branchName}`,
+        `• البرنامج: ${programEl.value}`,
+        `• العمر / الفئة: ${ageEl.value}`,
+        `• الأيام المفضلة: ${daysEl.value}`,
+        `• اسم ولي الأمر: ${parentName}`,
+      ].join('\n');
+
+      const summaryBox = document.getElementById('reg-summary-box');
+      const summaryText = document.getElementById('reg-summary-text');
+      if (summaryBox && summaryText) {
+        summaryText.textContent = message;
+        summaryBox.classList.remove('hidden');
+      }
+
+      const w = window as any;
+      window.dispatchEvent(
+        new CustomEvent('mawahibak:lead', {
+          detail: { event: 'Lead', branch: branchId, program: programEl.value },
+        })
+      );
+      if (typeof w.gtag === 'function') {
+        w.gtag('event', 'generate_lead', { branch: branchId, program: programEl.value });
+      }
+      if (typeof w.fbq === 'function') {
+        w.fbq('track', 'Lead', { content_name: programEl.value, content_category: branchId });
+      }
+      if (typeof w.snaptr === 'function') {
+        w.snaptr('track', 'SIGN_UP', { item_category: branchId });
+      }
+      if (w.ttq && typeof w.ttq.track === 'function') {
+        w.ttq.track('SubmitForm', { content_name: programEl.value });
+      }
+
+      const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    });
+  }
+
+  document.addEventListener('astro:page-load', initRegisterForm);
+</script>

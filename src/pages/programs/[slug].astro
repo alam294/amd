@@ -1,0 +1,409 @@
+---
+import { Picture } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import Icon from '@/components/Icon.astro';
+import FAQ from '@/components/FAQ.astro';
+import PostCard from '@/components/PostCard.astro';
+import CTABand from '@/components/CTABand.astro';
+import { PROGRAMS, type ProgramItem } from '@/data/programs';
+import { PROGRAM_MEDIA } from '@/data/media';
+import { BRANCHES, QAIRAWAN_PRICING, buildWhatsAppUrl } from '@/data/academy';
+import { FAQ_GROUPS } from '@/data/faq';
+
+export function getStaticPaths() {
+  return PROGRAMS.map((program) => ({
+    params: { slug: program.slug },
+    props: { program },
+  }));
+}
+
+interface Props {
+  program: ProgramItem;
+}
+
+const { program } = Astro.props;
+const media = PROGRAM_MEDIA[program.imageKey];
+const availableBranches = BRANCHES.filter((b) => program.branches.includes(b.id));
+const otherPrograms = PROGRAMS.filter((p) => p.slug !== program.slug).slice(0, 3);
+const isSwimming = program.slug === 'swimming';
+
+const allPosts = await getCollection('blog');
+const relatedPosts = allPosts
+  .filter(
+    (post) =>
+      post.data.relatedPrograms.includes(program.slug) ||
+      post.data.category === program.relatedBlogCategory
+  )
+  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
+  .slice(0, 3);
+
+const programFaq =
+  program.slug === 'swimming'
+    ? [...FAQ_GROUPS[3].items, ...FAQ_GROUPS[4].items.slice(0, 1)]
+    : [FAQ_GROUPS[1].items[0], FAQ_GROUPS[2].items[0], FAQ_GROUPS[0].items[0]];
+---
+
+<BaseLayout
+  title={`${program.title} للأطفال في الرياض | أكاديمية عالم المواهب الرياضية`}
+  description={`${program.title} للأطفال في الرياض (${program.ageRange}): ${program.benefit}`}
+  canonicalPath={`/programs/${program.slug}`}
+>
+  <section class="relative overflow-hidden pt-10 pb-14 sm:pt-14 sm:pb-20">
+    <div class="starfield-layer pointer-events-none absolute inset-0 opacity-65" aria-hidden="true"></div>
+
+    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <Breadcrumbs
+        items={[
+          { label: 'الرئيسية', href: '/' },
+          { label: 'البرامج', href: '/programs' },
+          { label: program.title },
+        ]}
+        class="mb-7"
+      />
+
+      <!-- Hero Grid -->
+      <div class="grid items-center gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-6">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-2 rounded-full border border-gold-300/30 bg-gold-500/10 px-4 py-1.5 text-xs font-bold text-gold-300">
+              <Icon name={program.icon} class="h-4 w-4" />
+              <span>{program.ageRange}</span>
+            </span>
+            {isSwimming && (
+              <span class="rounded-full bg-gold-500 px-3.5 py-1.5 text-xs font-bold text-navy-950">
+                البرنامج الأبرز في الأكاديمية
+              </span>
+            )}
+          </div>
+
+          <h1 class="mt-4 font-heading text-4xl font-bold text-white sm:text-5xl">
+            برنامج {program.title}
+          </h1>
+
+          <p class="mt-3 font-heading text-lg font-semibold text-aqua-300 sm:text-xl">
+            {program.tagline}
+          </p>
+
+          <p class="mt-4 text-base leading-relaxed text-slate-200 sm:text-lg">
+            {program.benefit}
+          </p>
+
+          <div class="mt-8 flex flex-wrap gap-3.5">
+            <button
+              type="button"
+              data-open-whatsapp
+              data-program-title={program.title}
+              data-wa-lead
+              data-wa-program={program.title}
+              class="inline-flex min-h-[54px] items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-l from-gold-500 to-gold-300 px-7 py-3.5 text-base font-bold text-navy-950 shadow-[0_12px_32px_rgba(245,184,46,0.35)] transition-transform hover:-translate-y-0.5 cursor-pointer"
+            >
+              <Icon name="whatsapp" class="h-5 w-5" />
+              <span>سجّل طفلك في {program.title}</span>
+            </button>
+
+            <a
+              href="/pricing"
+              class="inline-flex min-h-[54px] items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-6 py-3.5 text-base font-semibold text-white transition-colors hover:border-gold-300/40 hover:text-gold-300"
+            >
+              <span>الأسعار والاشتراكات</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="relative overflow-hidden rounded-3xl border border-gold-300/25 bg-navy-900 shadow-2xl">
+            <div class="aspect-[16/11]">
+              <Picture
+                src={media.src}
+                formats={['avif', 'webp']}
+                widths={[540, 960]}
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                alt={media.alt}
+                loading="eager"
+                fetchpriority="high"
+                class="photo-graded h-full w-full object-cover"
+              />
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-t from-navy-950/85 via-transparent to-transparent"></div>
+            <div class="absolute right-5 bottom-4 left-5 flex flex-wrap items-center justify-between gap-2">
+              <span class="rounded-full bg-navy-950/85 px-3.5 py-1.5 text-xs font-bold text-gold-300 backdrop-blur-md">
+                مدة الحصة: ساعة واحدة
+              </span>
+              {!media.isRealAcademyPhoto && (
+                <span class="rounded-full bg-navy-950/80 px-3 py-1 text-[11px] text-slate-300 backdrop-blur-md">
+                  صورة تعبيرية للمسار
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- What child learns + Benefits + What to bring -->
+      <div class="mt-14 grid gap-6 md:grid-cols-3">
+        <div class="glass-card rounded-2xl p-6">
+          <h2 class="font-heading text-xl font-bold text-white">ماذا سيتعلّم طفلك؟</h2>
+          <ul class="mt-4 space-y-3 text-sm text-slate-200">
+            {program.skillsLearned.map((item) => (
+              <li class="flex items-start gap-2.5">
+                <Icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-gold-300" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6">
+          <h2 class="font-heading text-xl font-bold text-white">فوائد البرنامج للطفل</h2>
+          <ul class="mt-4 space-y-3 text-sm text-slate-200">
+            {program.benefitsForChild.map((item) => (
+              <li class="flex items-start gap-2.5">
+                <Icon name="sparkles" class="mt-0.5 h-4 w-4 shrink-0 text-aqua-300" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6">
+          <h2 class="font-heading text-xl font-bold text-white">مستلزمات الحصة</h2>
+          <ul class="mt-4 space-y-3 text-sm text-slate-200">
+            {program.whatToBring.map((item) => (
+              <li class="flex items-start gap-2.5">
+                <Icon name="award" class="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <!-- Age Groups & Levels (مبتدئ / متوسط / متقدم) -->
+      <div class="mt-12 rounded-3xl border border-gold-300/20 bg-navy-900/70 p-6 sm:p-8">
+        <h2 class="font-heading text-2xl font-bold text-white">المستويات والفئات العمرية ({program.ageRange})</h2>
+        <p class="mt-2 text-sm text-slate-300">
+          يتم تقييم مستوى كل طفل وتوزيعه مع أقرانه في العمر والخبرة لضمان تدرج مريح وآمن.
+        </p>
+        <div class="mt-6 grid gap-4 md:grid-cols-3">
+          {program.levels.map((lvl, idx) => (
+            <div class="rounded-2xl border border-white/12 bg-navy-950/75 p-5">
+              <span class="inline-block rounded-full bg-gold-500/15 px-3 py-1 text-xs font-bold text-gold-300">
+                المستوى {idx === 0 ? 'الأول' : idx === 1 ? 'الثاني' : 'الثالث'}: {lvl.name}
+              </span>
+              <p class="mt-3 text-sm leading-relaxed text-slate-200">{lvl.description}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Session Flow (warm-up -> skill -> game -> cool-down) -->
+      <div class="mt-12">
+        <h2 class="font-heading text-2xl font-bold text-white">تسلسل الحصة التدريبية (ساعة كاملة)</h2>
+        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {program.sessionFlow.map((stage) => (
+            <div class="glass-card rounded-2xl p-5">
+              <div class="flex items-center justify-between">
+                <span class="font-heading text-2xl font-bold text-gold-300">{stage.step}</span>
+                <span class="rounded-full bg-aqua-400/15 px-2.5 py-0.5 text-[11px] font-semibold text-aqua-300">
+                  {stage.duration}
+                </span>
+              </div>
+              <h3 class="mt-3 font-heading text-base font-bold text-white">{stage.title}</h3>
+              <p class="mt-1.5 text-xs leading-relaxed text-slate-300">{stage.description}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Safety & Supervision + Swimming Women's Spotlight -->
+      <div class="mt-12 grid gap-6 lg:grid-cols-12">
+        <div class={`glass-card-aqua rounded-3xl p-6 sm:p-8 ${isSwimming ? 'lg:col-span-7' : 'lg:col-span-12'}`}>
+          <div class="flex items-center gap-3">
+            <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-aqua-400/15 text-aqua-300">
+              <Icon name="shield" class="h-6 w-6" />
+            </span>
+            <h2 class="font-heading text-2xl font-bold text-white">السلامة والإشراف المتخصص</h2>
+          </div>
+          <ul class="mt-5 grid gap-3 sm:grid-cols-2">
+            {program.safetyNotes.map((note) => (
+              <li class="flex items-start gap-2.5 rounded-2xl border border-white/10 bg-navy-950/55 p-4 text-sm text-slate-200">
+                <Icon name="check" class="mt-0.5 h-4 w-4 shrink-0 text-aqua-300" />
+                <span>{note}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {isSwimming && (
+          <div class="rounded-3xl border border-gold-300/30 bg-gradient-to-br from-navy-800 to-navy-950 p-6 sm:p-8 lg:col-span-5 flex flex-col justify-between">
+            <div>
+              <span class="rounded-full bg-gold-500 px-3 py-1 text-xs font-bold text-navy-950">
+                خصوصية تامة في القيروان
+              </span>
+              <h3 class="mt-4 font-heading text-2xl font-bold text-white">
+                مسبح خاص للبنات وإشراف نسائي
+              </h3>
+              <p class="mt-2.5 text-sm leading-relaxed text-slate-200">
+                ضمن برنامج المدربات في فرع القيروان، نوفر سباحة بنات (٤٥٠ ريال) وسباحة سيدات (٧٠٠ ريال) بقيادة مدربات متخصصات.
+              </p>
+            </div>
+            <div class="mt-6 flex flex-wrap gap-3">
+              <a
+                href="/women"
+                class="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-gold-500 px-4 py-2 text-sm font-bold text-navy-950"
+              >
+                <span>برنامج المدربات</span>
+                <Icon name="arrow-left" class="h-4 w-4" />
+              </a>
+              <a
+                href="/pricing"
+                class="inline-flex min-h-[46px] items-center gap-2 rounded-xl border border-white/20 px-4 py-2 text-sm font-semibold text-white"
+              >
+                <span>تفاصيل الباقات</span>
+              </a>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <!-- Branches Offering This Program + Pricing Link -->
+      <div class="mt-12 rounded-3xl border border-aqua-400/25 bg-navy-900/75 p-6 sm:p-8">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <h2 class="font-heading text-2xl font-bold text-white">
+              الفروع والمواعيد المتاحة لبرنامج {program.title}
+            </h2>
+            <p class="mt-1 text-sm text-slate-300">
+              {isSwimming
+                ? 'في القيروان: ٤٥٠ ريال/شهر (١٢ حصة) شامل الضريبة • في طويق: تواصل معنا لمعرفة الأسعار'
+                : 'اطلع على الباقات والأسعار كاملة أو اختر الفرع الأقرب للتسجيل مباشرة.'}
+            </p>
+          </div>
+          <a
+            href="/pricing"
+            class="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl border border-gold-300/35 bg-white/5 px-4 py-2 text-sm font-bold text-gold-300 hover:bg-gold-500/15"
+          >
+            <span>عرض صفحة الأسعار</span>
+            <Icon name="arrow-left" class="h-4 w-4" />
+          </a>
+        </div>
+
+        <div class="mt-6 grid gap-5 md:grid-cols-2">
+          {availableBranches.map((branch) => (
+            <div class="flex flex-col justify-between rounded-2xl border border-white/10 bg-navy-950/75 p-5">
+              <div>
+                <div class="flex items-center justify-between gap-2">
+                  <a href={`/branches/${branch.slug}`} class="font-heading text-lg font-bold text-white hover:text-gold-300">
+                    {branch.name}
+                  </a>
+                  <span class="rounded-full bg-aqua-400/15 px-3 py-0.5 text-xs font-medium text-aqua-300">
+                    {branch.regionLabel}
+                  </span>
+                </div>
+                <p class="mt-2 text-xs text-slate-300">{branch.address}</p>
+                <div class="mt-3 space-y-1 text-xs text-gold-300">
+                  {branch.hours.map((h) => (
+                    <p>{h}</p>
+                  ))}
+                </div>
+                <p class="mt-2 text-xs text-slate-400">
+                  {branch.id === 'qairawan' ? `الأسعار: ${branch.pricingNote}` : branch.pricingNote}
+                </p>
+              </div>
+
+              <div class="mt-4 flex flex-wrap gap-2.5">
+                <a
+                  href={buildWhatsAppUrl(
+                    branch.whatsappNumber,
+                    `السلام عليكم، أبغى أسجل طفلي في برنامج ${program.title} (${branch.name})`
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-wa-lead
+                  data-wa-branch={branch.id}
+                  data-wa-program={program.title}
+                  class="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-bold text-navy-950 transition-transform hover:scale-[1.01]"
+                >
+                  <Icon name="whatsapp" class="h-4 w-4" />
+                  <span>تسجيل في {branch.name}</span>
+                </a>
+                <a
+                  href={`/branches/${branch.slug}`}
+                  class="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-white/15 px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-gold-300/40"
+                >
+                  <span>جدول الفرع</span>
+                </a>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Program FAQ -->
+      <div class="mt-14">
+        <div class="flex items-center justify-between gap-4 mb-6">
+          <h2 class="font-heading text-2xl font-bold text-white">أسئلة متكررة حول {program.title}</h2>
+          <a href="/faq" class="text-sm font-bold text-gold-300 hover:underline">كل الأسئلة</a>
+        </div>
+        <FAQ items={programFaq} />
+      </div>
+
+      <!-- Related Blog Posts -->
+      {relatedPosts.length > 0 && (
+        <div class="mt-14">
+          <div class="flex items-center justify-between gap-4 mb-6">
+            <h2 class="font-heading text-2xl font-bold text-white">مقالات مفيدة للأهالي</h2>
+            <a href="/blog" class="text-sm font-bold text-gold-300 hover:underline">تصفح المدونة</a>
+          </div>
+          <div class="grid gap-6 md:grid-cols-3">
+            {relatedPosts.map((post) => (
+              <PostCard
+                slug={post.data.slug}
+                title={post.data.title}
+                description={post.data.description}
+                category={post.data.category}
+                date={post.data.date}
+                readingTime={post.data.readingTime}
+                coverKey={post.data.cover}
+                coverAlt={post.data.coverAlt}
+              />
+            ))}
+          </div>
+        </div>
+      )}
+
+      <!-- Other Programs -->
+      <div class="mt-14">
+        <div class="flex items-center justify-between gap-4">
+          <h2 class="font-heading text-2xl font-bold text-white">برامج أخرى قد تهمك</h2>
+          <a href="/programs" class="text-sm font-bold text-gold-300 hover:text-white">كل البرامج</a>
+        </div>
+        <div class="mt-6 grid gap-5 sm:grid-cols-3">
+          {otherPrograms.map((other) => (
+            <a
+              href={`/programs/${other.slug}`}
+              class="glass-card group flex items-center justify-between gap-4 rounded-2xl p-5 transition-all hover:-translate-y-1 hover:border-gold-300/40"
+            >
+              <div class="flex items-center gap-3">
+                <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-gold-500/15 text-gold-300">
+                  <Icon name={other.icon} class="h-5 w-5" />
+                </span>
+                <div>
+                  <p class="font-heading text-base font-bold text-white group-hover:text-gold-300">
+                    {other.title}
+                  </p>
+                  <p class="text-xs text-slate-400">{other.ageRange}</p>
+                </div>
+              </div>
+              <Icon name="arrow-left" class="h-4 w-4 text-gold-300" />
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CTABand />
+</BaseLayout>

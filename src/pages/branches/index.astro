@@ -1,0 +1,89 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import Section from '@/components/Section.astro';
+import BranchCard from '@/components/BranchCard.astro';
+import CTABand from '@/components/CTABand.astro';
+import Icon from '@/components/Icon.astro';
+import { BRANCHES } from '@/data/academy';
+---
+
+<BaseLayout
+  title="فروعنا في الرياض (طويق والقيروان) | أكاديمية عالم المواهب الرياضية"
+  description="تعرّف على فرعي أكاديمية عالم المواهب الرياضية في الرياض: فرع طويق (غرب الرياض مخرج 29) وفرع القيروان (شمال الرياض). الخريطة، المواعيد، والبرامج المتاحة."
+  canonicalPath="/branches"
+>
+  <PageHero
+    badge="فرعان في الرياض"
+    title="فروعنا في غرب وشمال الرياض"
+    subtitle="نخدم الأسر في حي طويق وحي القيروان بمرافق رياضية مجهزة، مدربين متخصصين، ومسبح خاص للبنات."
+    breadcrumbs={[
+      { label: 'الرئيسية', href: '/' },
+      { label: 'الفروع' },
+    ]}
+  />
+
+  <Section>
+    <div class="grid gap-8 lg:grid-cols-2">
+      {BRANCHES.map((branch) => (
+        <BranchCard branch={branch} showMap={true} />
+      ))}
+    </div>
+
+    <!-- Dual-Pin Map Overview -->
+    <div class="reveal mt-12 rounded-3xl border border-gold-300/25 bg-navy-900/75 p-6 sm:p-8">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <h2 class="font-heading text-2xl font-bold text-white">مواقع الفروع على خريطة الرياض</h2>
+          <p class="mt-1 text-sm text-slate-300">
+            فرع طويق في غرب الرياض وفرع القيروان في شمال الرياض — اضغط على أي فرع للوصول السريع عبر خرائط جوجل.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2.5">
+          {BRANCHES.map((b) => (
+            <a
+              href={b.mapUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-gold-300/35 bg-white/5 px-4 py-2 text-xs font-bold text-gold-300 hover:bg-gold-500/15"
+            >
+              <Icon name="map-pin" class="h-4 w-4" />
+              <span>خريطة {b.name}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div class="mt-6 relative overflow-hidden rounded-2xl border border-white/12 bg-navy-950">
+        <iframe
+          title="خريطة الرياض — مواقع فروع أكاديمية عالم المواهب"
+          src="https://maps.google.com/maps?q=الرياض&hl=ar&z=11&output=embed"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          class="h-72 w-full border-0 opacity-85 sm:h-80"
+        ></iframe>
+        <div class="grid gap-3 border-t border-white/10 bg-navy-950/95 p-4 sm:grid-cols-2">
+          {BRANCHES.map((b) => (
+            <a
+              href={`/branches/${b.slug}`}
+              class="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-navy-900/80 p-3.5 transition-colors hover:border-gold-300/45"
+            >
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gold-500/15 text-gold-300">
+                  <Icon name="map-pin" class="h-4 w-4" />
+                </span>
+                <div class="min-w-0">
+                  <p class="font-heading text-sm font-bold text-white">{b.name}</p>
+                  <p class="truncate text-xs text-slate-300">{b.shortName}</p>
+                </div>
+              </div>
+              <span class="shrink-0 text-xs font-bold text-aqua-300">صفحة الفرع ←</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <CTABand />
+</BaseLayout>

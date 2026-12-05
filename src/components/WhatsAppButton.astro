@@ -1,0 +1,64 @@
+---
+import Icon from './Icon.astro';
+import { buildWhatsAppUrl } from '@/data/academy';
+
+export interface Props {
+  phone966?: string;
+  branchId?: string;
+  programTitle?: string;
+  message?: string;
+  label?: string;
+  variant?: 'gold' | 'emerald' | 'outline';
+  class?: string;
+  openSheet?: boolean;
+}
+
+const {
+  phone966,
+  branchId = 'general',
+  programTitle = '',
+  message,
+  label = 'سجّل عبر واتساب',
+  variant = 'emerald',
+  class: className = '',
+  openSheet = false,
+} = Astro.props;
+
+const variantClasses: Record<string, string> = {
+  gold: 'bg-gradient-to-l from-gold-500 to-gold-300 text-navy-950 shadow-[0_10px_28px_rgba(245,184,46,0.34)] hover:shadow-[0_14px_34px_rgba(245,184,46,0.48)]',
+  emerald:
+    'bg-gradient-to-l from-emerald-500 to-emerald-400 text-navy-950 shadow-[0_10px_28px_rgba(16,185,129,0.28)] hover:shadow-[0_14px_34px_rgba(16,185,129,0.42)]',
+  outline:
+    'border border-emerald-400/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25',
+};
+
+const baseClass = `inline-flex min-h-[50px] items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm font-bold transition-all duration-200 hover:-translate-y-0.5 cursor-pointer ${variantClasses[variant]} ${className}`;
+---
+
+{openSheet || !phone966 ? (
+  <button
+    type="button"
+    data-open-whatsapp
+    data-program-title={programTitle}
+    data-wa-lead
+    data-wa-branch={branchId}
+    data-wa-program={programTitle || 'general'}
+    class={baseClass}
+  >
+    <Icon name="whatsapp" class="h-5 w-5 shrink-0" />
+    <span>{label}</span>
+  </button>
+) : (
+  <a
+    href={buildWhatsAppUrl(phone966, message)}
+    target="_blank"
+    rel="noopener noreferrer"
+    data-wa-lead
+    data-wa-branch={branchId}
+    data-wa-program={programTitle || 'general'}
+    class={baseClass}
+  >
+    <Icon name="whatsapp" class="h-5 w-5 shrink-0" />
+    <span>{label}</span>
+  </a>
+)}

@@ -1,0 +1,113 @@
+---
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import { BRANCHES, buildWhatsAppUrl } from '@/data/academy';
+import { WOMENS_PROGRAM_MEDIA } from '@/data/media';
+
+const qairawan = BRANCHES.find((b) => b.id === 'qairawan')!;
+const tracks = [
+  {
+    title: 'سباحة بنات',
+    desc: 'تعليم السباحة وكسر الخوف من الماء في مسبح خاص للبنات بإشراف مدربات متخصصات.',
+    price: '٤٥٠ ريال',
+  },
+  {
+    title: 'سباحة سيدات',
+    desc: 'حصص مائية مريحة ومغلقة للسيدات لتعزيز اللياقة وتطوير مهارات السباحة بخصوصية تامة.',
+    price: '٧٠٠ ريال',
+  },
+  {
+    title: 'جمباز بنات',
+    desc: 'تنمية المرونة والتوازن والثقة الحركية على مراتب آمنة وبقيادة كادر نسائي مؤهل.',
+    price: '٤٥٠ ريال',
+  },
+];
+---
+
+<section id="womens-program" class="relative py-16 sm:py-24">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="reveal glass-card-aqua relative overflow-hidden rounded-3xl p-6 sm:p-10 lg:p-12">
+      <div
+        class="pointer-events-none absolute -top-24 -left-24 h-72 w-72 rounded-full bg-aqua-400/15 blur-[90px]"
+        aria-hidden="true"
+      ></div>
+
+      <div class="relative grid items-center gap-10 lg:grid-cols-12">
+        <!-- Photo -->
+        <div class="relative overflow-hidden rounded-2xl border border-aqua-400/30 lg:col-span-5">
+          <div class="aspect-[4/3] overflow-hidden">
+            <Picture
+              src={WOMENS_PROGRAM_MEDIA.src}
+              formats={['avif', 'webp']}
+              widths={[480, 800]}
+              sizes="(max-width: 1024px) 100vw, 40vw"
+              alt={WOMENS_PROGRAM_MEDIA.alt}
+              loading="lazy"
+              class="photo-graded h-full w-full object-cover"
+            />
+          </div>
+          <div class="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/20 to-transparent"></div>
+          <div class="absolute right-4 bottom-4 left-4 flex flex-wrap items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-navy-950/85 px-3.5 py-1.5 text-xs font-bold text-aqua-300 backdrop-blur-md">
+              <Icon name="shield" class="h-4 w-4" />
+              إشراف نسائي ١٠٠٪
+            </span>
+            <span class="rounded-full bg-gold-500 px-3 py-1 text-xs font-bold text-navy-950">
+              متاح في فرع القيروان
+            </span>
+          </div>
+        </div>
+
+        <!-- Copy & Tracks -->
+        <div class="lg:col-span-7">
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-aqua-400/30 bg-aqua-400/10 px-3.5 py-1 text-xs font-bold text-aqua-300">
+            خصوصية وأمان تام
+          </span>
+          <h2 class="mt-3 font-heading text-3xl font-bold text-white sm:text-4xl">
+            برنامج المدربات
+          </h2>
+          <p class="mt-3 text-base leading-relaxed text-slate-200">
+            صُمم ليمنح الأمهات راحة البال والبنات بيئة رياضية راقية بإشراف مدربات متخصصات وطاقم نسائي متكامل في فرع القيروان.
+          </p>
+
+          <div class="mt-7 grid gap-4 sm:grid-cols-3">
+            {tracks.map((track) => (
+              <div class="rounded-2xl border border-white/12 bg-navy-950/65 p-4 transition-colors hover:border-aqua-300/45">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="font-heading text-base font-bold text-white">{track.title}</h3>
+                </div>
+                <p class="mt-2 text-xs leading-relaxed text-slate-300">{track.desc}</p>
+                <p class="mt-3 font-heading text-sm font-bold text-gold-300">{track.price}</p>
+              </div>
+            ))}
+          </div>
+
+          <div class="mt-7 flex flex-wrap items-center gap-3.5">
+            <a
+              href={buildWhatsAppUrl(
+                qairawan.whatsappNumber,
+                'السلام عليكم، أبغى الاستفسار والتسجيل في برنامج المدربات (فرع القيروان)'
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-wa-lead
+              data-wa-branch="qairawan"
+              data-wa-program="برنامج المدربات"
+              class="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-2xl bg-gradient-to-l from-gold-500 to-gold-300 px-6 py-3 text-sm font-bold text-navy-950 shadow-[0_10px_28px_rgba(245,184,46,0.3)] transition-transform hover:-translate-y-0.5"
+            >
+              <Icon name="whatsapp" class="h-5 w-5" />
+              <span>احجزي مقعدك في فرع القيروان</span>
+            </a>
+            <a
+              href="/women"
+              class="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-2xl border border-aqua-400/35 bg-white/5 px-5 py-3 text-sm font-bold text-aqua-300 transition-colors hover:bg-aqua-400/15"
+            >
+              <span>تفاصيل برنامج المدربات</span>
+              <Icon name="arrow-left" class="h-4 w-4" />
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

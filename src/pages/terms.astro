@@ -1,0 +1,58 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import Section from '@/components/Section.astro';
+import { ACADEMY } from '@/data/academy';
+---
+
+<BaseLayout
+  title={`الشروط والأحكام | ${ACADEMY.name}`}
+  description={`الشروط والأحكام المنظمة للتسجيل واستخدام موقع ${ACADEMY.name} في الرياض.`}
+  canonicalPath="/terms"
+>
+  <PageHero
+    badge="وثيقة تنظيمية"
+    title="الشروط والأحكام"
+    subtitle="الضوابط العامة لاستخدام الموقع والتسجيل في البرامج الرياضية للأكاديمية."
+    breadcrumbs={[
+      { label: 'الرئيسية', href: '/' },
+      { label: 'الشروط والأحكام' },
+    ]}
+  />
+
+  <Section containerClass="max-w-4xl">
+    <div class="mb-6 rounded-2xl border border-dashed border-gold-300/40 bg-gold-500/10 p-4 text-xs text-gold-200 sm:text-sm">
+      ملاحظة: هذا نص استرشادي عام — يُنصح بمراجعته واعتماده من المستشار القانوني للأكاديمية قبل النشر الرسمي.
+    </div>
+
+    <div class="glass-card rounded-3xl p-6 sm:p-9 space-y-6 text-sm leading-relaxed text-slate-200 sm:text-base">
+      <div>
+        <h2 class="font-heading text-xl font-bold text-white">١. التسجيل وتأكيد المقاعد</h2>
+        <p class="mt-2">
+          إرسال طلب عبر الموقع أو واتساب يُعد طلب حجز مبدئي، ويُؤكد المقعد بعد التنسيق المباشر مع إدارة الفرع وإتمام إجراءات الاشتراك المعتمدة.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="font-heading text-xl font-bold text-white">٢. الالتزام بأنظمة السلامة</h2>
+        <p class="mt-2">
+          يلتزم جميع المشاركين وأولياء الأمور بإرشادات السلامة الخاصة بالمسبح والصالات والملاعب، وإبلاغ المدرب أو الإدارة بأي ظروف صحية خاصة قبل بدء التمرين.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="font-heading text-xl font-bold text-white">٣. الجداول والرسوم</h2>
+        <p class="mt-2">
+          الجداول الزمنية والرسوم المعروضة تخضع للتحديث حسب المواسم التدريبية، وتُعتمد التفاصيل النهائية عند تأكيد التسجيل في فرع طويق أو فرع القيروان.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="font-heading text-xl font-bold text-white">٤. التواصل</h2>
+        <p class="mt-2">
+          لأي استفسار حول هذه الشروط، يسعدنا تواصلكم عبر البريد الإلكتروني <a href={`mailto:${ACADEMY.email}`} dir="ltr" class="text-aqua-300 hover:underline">{ACADEMY.email}</a>.
+        </p>
+      </div>
+    </div>
+  </Section>
+</BaseLayout>

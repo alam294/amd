@@ -1,0 +1,429 @@
+---
+import { Picture } from 'astro:assets';
+import Icon from './Icon.astro';
+import { ACADEMY, BRANCHES, buildWhatsAppUrl } from '@/data/academy';
+import { PROGRAMS } from '@/data/programs';
+import { PROGRAM_MEDIA } from '@/data/media';
+
+const swimmingMedia = PROGRAM_MEDIA.swimming;
+const currentPath = Astro.url.pathname;
+
+const isActive = (href: string) =>
+  href === '/' ? currentPath === '/' : currentPath.startsWith(href);
+---
+
+<header
+  id="site-header"
+  class="sticky top-0 z-40 border-b border-gold-300/15 bg-navy-950/88 backdrop-blur-xl transition-shadow duration-300"
+>
+  <!-- Cosmic scroll progress comet bar -->
+  <div
+    id="scroll-progress"
+    aria-hidden="true"
+    class="pointer-events-none absolute top-0 right-0 h-[2.5px] w-full origin-right scale-x-0 bg-gradient-to-l from-gold-300 via-gold-500 to-aqua-400 transition-transform duration-75"
+  ></div>
+  <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+    <!-- Brand -->
+    <a href="/" class="flex items-center gap-2.5 min-w-0 group focus:outline-none">
+      <div class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-gold-400/70 bg-white p-0.5 shadow-[0_0_18px_rgba(245,184,46,0.28)] transition-transform duration-300 group-hover:scale-105">
+        <img
+          src="/assets/logo.png"
+          alt="شعار أكاديمية عالم المواهب الرياضية"
+          width="44"
+          height="44"
+          class="h-full w-full rounded-full object-contain"
+        />
+      </div>
+      <div class="min-w-0">
+        <p class="truncate font-heading text-sm font-bold text-white sm:text-base">
+          {ACADEMY.name}
+        </p>
+        <p class="truncate text-[11px] text-gold-300/90 sm:text-xs">
+          {ACADEMY.tagline}
+        </p>
+      </div>
+    </a>
+
+    <!-- Desktop Navigation -->
+    <nav aria-label="التنقل الرئيسي" class="hidden items-center gap-0.5 xl:gap-1 lg:flex">
+      <a
+        href="/"
+        class={`rounded-xl px-3 py-2 text-sm font-medium transition-colors hover:bg-white/5 hover:text-gold-300 ${
+          isActive('/') ? 'text-gold-300 font-bold' : 'text-slate-200'
+        }`}
+      >
+        الرئيسية
+      </a>
+
+      <!-- Programs Mega-Menu -->
+      <div class="relative" data-nav-dropdown>
+        <button
+          type="button"
+          data-dropdown-trigger
+          aria-expanded="false"
+          class={`inline-flex items-center gap-1 rounded-xl px-3 py-2 text-sm font-medium transition-colors hover:bg-white/5 hover:text-gold-300 cursor-pointer ${
+            isActive('/programs') ? 'text-gold-300 font-bold' : 'text-slate-200'
+          }`}
+        >
+          <span>البرامج</span>
+          <Icon name="chevron-down" class="h-3.5 w-3.5 opacity-80 transition-transform duration-200" />
+        </button>
+
+        <div
+          data-dropdown-panel
+          class="invisible opacity-0 pointer-events-none absolute top-full right-0 mt-2 w-[620px] rounded-3xl border border-gold-300/25 bg-navy-950/98 p-5 shadow-[0_24px_64px_rgba(0,0,0,0.75)] backdrop-blur-xl transition-all duration-200"
+        >
+          <div class="grid grid-cols-12 gap-5">
+            <div class="col-span-7 grid gap-1.5">
+              {PROGRAMS.map((p) => (
+                <a
+                  href={`/programs/${p.slug}`}
+                  class="flex items-center gap-3 rounded-xl p-2.5 transition-colors hover:bg-white/6 group/item"
+                >
+                  <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-gold-300/25 bg-gold-500/10 text-gold-300">
+                    <Icon name={p.icon} class="h-4 w-4" />
+                  </span>
+                  <div class="min-w-0">
+                    <p class="text-sm font-bold text-white group-hover/item:text-gold-300">
+                      {p.title}
+                    </p>
+                    <p class="truncate text-[11px] text-slate-400">{p.ageRange}</p>
+                  </div>
+                </a>
+              ))}
+              <a
+                href="/programs"
+                class="mt-1 inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-bold text-aqua-300 hover:text-white"
+              >
+                <span>عرض جميع البرامج</span>
+                <Icon name="arrow-left" class="h-3.5 w-3.5" />
+              </a>
+            </div>
+
+            <a
+              href="/programs/swimming"
+              class="col-span-5 relative overflow-hidden rounded-2xl border border-gold-300/25 bg-navy-900 group/feat"
+            >
+              <Picture
+                src={swimmingMedia.src}
+                formats={['avif', 'webp']}
+                widths={[360]}
+                sizes="260px"
+                alt={swimmingMedia.alt}
+                loading="lazy"
+                class="photo-graded h-full w-full object-cover group-hover/feat:scale-105"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/40 to-transparent"></div>
+              <div class="absolute right-3.5 bottom-3.5 left-3.5">
+                <span class="rounded-full bg-gold-500 px-2.5 py-0.5 text-[10px] font-bold text-navy-950">
+                  البرنامج الأبرز
+                </span>
+                <p class="mt-1.5 font-heading text-base font-bold text-white">
+                  تعليم السباحة للأطفال
+                </p>
+                <p class="mt-0.5 text-[11px] text-slate-200">
+                  مسبح خاص للبنات ومدربون متخصصون
+                </p>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Branches Dropdown -->
+      <div class="relative" data-nav-dropdown>
+        <button
+          type="button"
+          data-dropdown-trigger
+          aria-expanded="false"
+          class={`inline-flex items-center gap-1 rounded-xl px-3 py-2 text-sm font-medium transition-colors hover:bg-white/5 hover:text-gold-300 cursor-pointer ${
+            isActive('/branches') ? 'text-gold-300 font-bold' : 'text-slate-200'
+          }`}
+        >
+          <span>الفروع</span>
+          <Icon name="chevron-down" class="h-3.5 w-3.5 opacity-80 transition-transform duration-200" />
+        </button>
+
+        <div
+          data-dropdown-panel
+          class="invisible opacity-0 pointer-events-none absolute top-full right-0 mt-2 w-72 rounded-2xl border border-gold-300/25 bg-navy-950/98 p-3 shadow-[0_24px_64px_rgba(0,0,0,0.75)] backdrop-blur-xl transition-all duration-200"
+        >
+          <a
+            href="/branches"
+            class="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-bold text-aqua-300 hover:bg-white/6"
+          >
+            <span>جميع الفروع والخريطة</span>
+            <Icon name="arrow-left" class="h-3.5 w-3.5" />
+          </a>
+          <div class="my-1.5 border-t border-white/10"></div>
+          {BRANCHES.map((branch) => (
+            <a
+              href={`/branches/${branch.slug}`}
+              class="block rounded-xl px-3 py-2.5 transition-colors hover:bg-white/6"
+            >
+              <p class="text-sm font-bold text-white">{branch.name}</p>
+              <p class="text-[11px] text-slate-400">{branch.shortName}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <a
+        href="/women"
+        class={`rounded-xl px-3 py-2 text-sm font-medium transition-colors hover:bg-white/5 hover:text-gold-300 ${
+          isActive('/women') ? 'text-gold-300 font-bold' : 'text-slate-200'
+        }`}
+      >
+        برنامج المدربات
+      </a>
+      <a
+        href="/pricing"
+        class={`rounded-xl px-3 py-2 text-sm font-medium transition-colors hover:bg-white/5 hover:text-gold-300 ${
+          isActive('/pricing') ? 'text-gold-300 font-bold' : 'text-slate-200'
+        }`}
+      >
+        الأسعار
+      </a>
+      <a
+        href="/blog"
+        class={`rounded-xl px-3 py-2 text-sm font-medium transition-colors hover:bg-white/5 hover:text-gold-300 ${
+          isActive('/blog') ? 'text-gold-300 font-bold' : 'text-slate-200'
+        }`}
+      >
+        المدونة
+      </a>
+      <a
+        href="/about"
+        class={`rounded-xl px-3 py-2 text-sm font-medium transition-colors hover:bg-white/5 hover:text-gold-300 ${
+          isActive('/about') ? 'text-gold-300 font-bold' : 'text-slate-200'
+        }`}
+      >
+        من نحن
+      </a>
+    </nav>
+
+    <!-- Actions -->
+    <div class="flex shrink-0 items-center gap-2 sm:gap-3">
+      <a
+        href="/register"
+        class="btn-gold-shimmer hidden sm:inline-flex min-h-[48px] shrink-0 whitespace-nowrap items-center justify-center gap-2 rounded-xl bg-gradient-to-l from-gold-500 to-gold-300 px-5 py-2.5 text-sm font-bold text-navy-950 shadow-[0_6px_24px_rgba(245,184,46,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_rgba(245,184,46,0.45)]"
+      >
+        <Icon name="whatsapp" class="h-[18px] w-[18px] shrink-0" />
+        <span>سجّل الآن</span>
+      </a>
+
+      <button
+        type="button"
+        id="mobile-menu-toggle"
+        aria-expanded="false"
+        aria-controls="mobile-fullscreen-menu"
+        aria-label="فتح القائمة"
+        class="inline-flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white transition-colors hover:border-gold-300/40 hover:text-gold-300 lg:hidden cursor-pointer"
+      >
+        <Icon name="menu" class="h-5 w-5" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Full-screen Mobile Menu -->
+<div
+  id="mobile-fullscreen-menu"
+  role="dialog"
+  aria-modal="true"
+  aria-label="قائمة الموقع"
+  class="fixed inset-0 z-50 hidden flex-col justify-between bg-navy-950/98 backdrop-blur-2xl lg:hidden"
+>
+  <div class="flex items-center justify-between border-b border-white/10 px-4 py-3.5">
+    <a href="/" data-mobile-close class="flex items-center gap-2.5">
+      <img
+        src="/assets/logo.png"
+        alt="شعار أكاديمية عالم المواهب الرياضية"
+        width="40"
+        height="40"
+        class="h-10 w-10 rounded-full border border-gold-400/70 bg-white p-0.5 object-contain"
+      />
+      <span class="font-heading text-sm font-bold text-white">{ACADEMY.name}</span>
+    </a>
+    <button
+      type="button"
+      id="mobile-menu-close"
+      aria-label="إغلاق القائمة"
+      class="flex h-12 w-12 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-white cursor-pointer"
+    >
+      <Icon name="x" class="h-6 w-6" />
+    </button>
+  </div>
+
+  <div class="flex-1 overflow-y-auto px-4 pt-5 pb-8">
+    <nav aria-label="قائمة الجوال الكاملة" class="grid gap-2">
+      <a href="/" data-mobile-close class="flex min-h-[52px] items-center justify-between rounded-2xl bg-white/5 px-4 text-base font-bold text-white hover:text-gold-300">
+        <span>الرئيسية</span>
+        <Icon name="arrow-left" class="h-4 w-4 text-gold-300" />
+      </a>
+      <a href="/programs" data-mobile-close class="flex min-h-[52px] items-center justify-between rounded-2xl bg-white/5 px-4 text-base font-bold text-white hover:text-gold-300">
+        <span>البرامج الرياضية (٦ مسارات)</span>
+        <Icon name="arrow-left" class="h-4 w-4 text-gold-300" />
+      </a>
+      <div class="grid grid-cols-2 gap-2 pr-2">
+        {PROGRAMS.map((p) => (
+          <a
+            href={`/programs/${p.slug}`}
+            data-mobile-close
+            class="flex min-h-[44px] items-center gap-2 rounded-xl border border-white/10 bg-navy-900/60 px-3 text-xs font-semibold text-slate-200 hover:border-gold-300/40"
+          >
+            <Icon name={p.icon} class="h-4 w-4 text-gold-300 shrink-0" />
+            <span class="truncate">{p.title}</span>
+          </a>
+        ))}
+      </div>
+      <a href="/women" data-mobile-close class="flex min-h-[52px] items-center justify-between rounded-2xl bg-aqua-400/10 border border-aqua-400/25 px-4 text-base font-bold text-aqua-300">
+        <span>برنامج المدربات (القيروان)</span>
+        <Icon name="arrow-left" class="h-4 w-4" />
+      </a>
+      <a href="/branches" data-mobile-close class="flex min-h-[52px] items-center justify-between rounded-2xl bg-white/5 px-4 text-base font-bold text-white hover:text-gold-300">
+        <span>الفروع والمواقع</span>
+        <Icon name="arrow-left" class="h-4 w-4 text-gold-300" />
+      </a>
+      <div class="grid grid-cols-2 gap-2 pr-2">
+        {BRANCHES.map((b) => (
+          <a
+            href={`/branches/${b.slug}`}
+            data-mobile-close
+            class="flex min-h-[44px] items-center justify-center rounded-xl border border-white/10 bg-navy-900/60 px-3 text-xs font-bold text-white"
+          >
+            {b.name}
+          </a>
+        ))}
+      </div>
+      <a href="/pricing" data-mobile-close class="flex min-h-[52px] items-center justify-between rounded-2xl bg-white/5 px-4 text-base font-bold text-white">
+        <span>الأسعار والاشتراكات</span>
+        <Icon name="arrow-left" class="h-4 w-4 text-gold-300" />
+      </a>
+      <a href="/gallery" data-mobile-close class="flex min-h-[52px] items-center justify-between rounded-2xl bg-white/5 px-4 text-base font-bold text-white">
+        <span>معرض الصور</span>
+        <Icon name="arrow-left" class="h-4 w-4 text-gold-300" />
+      </a>
+      <a href="/blog" data-mobile-close class="flex min-h-[52px] items-center justify-between rounded-2xl bg-white/5 px-4 text-base font-bold text-white">
+        <span>المدونة</span>
+        <Icon name="arrow-left" class="h-4 w-4 text-gold-300" />
+      </a>
+      <div class="grid grid-cols-3 gap-2">
+        <a href="/about" data-mobile-close class="flex min-h-[46px] items-center justify-center rounded-xl bg-white/5 px-2 text-xs font-semibold text-slate-200">من نحن</a>
+        <a href="/faq" data-mobile-close class="flex min-h-[46px] items-center justify-center rounded-xl bg-white/5 px-2 text-xs font-semibold text-slate-200">الأسئلة</a>
+        <a href="/contact" data-mobile-close class="flex min-h-[46px] items-center justify-center rounded-xl bg-white/5 px-2 text-xs font-semibold text-slate-200">تواصل معنا</a>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Two WhatsApp Buttons at Bottom -->
+  <div class="border-t border-white/12 bg-navy-900/90 p-4">
+    <p class="mb-2.5 text-center text-xs font-semibold text-gold-300">
+      تواصل وتسجيل فوري عبر واتساب:
+    </p>
+    <div class="grid grid-cols-2 gap-2.5">
+      {BRANCHES.map((branch, idx) => (
+        <a
+          href={buildWhatsAppUrl(branch.whatsappNumber)}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-wa-lead
+          data-wa-branch={branch.id}
+          data-wa-program="mobile-menu"
+          class={`flex min-h-[52px] items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold ${
+            idx === 0
+              ? 'bg-gradient-to-l from-gold-500 to-gold-300 text-navy-950'
+              : 'bg-emerald-500 text-navy-950'
+          }`}
+        >
+          <Icon name="whatsapp" class="h-[18px] w-[18px] shrink-0" />
+          <span>{branch.name}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</div>
+
+<script>
+  function initHeaderNav() {
+    const toggle = document.getElementById('mobile-menu-toggle');
+    const closeBtn = document.getElementById('mobile-menu-close');
+    const menu = document.getElementById('mobile-fullscreen-menu');
+
+    function closeMobileMenu() {
+      if (!menu || !toggle) return;
+      menu.classList.add('hidden');
+      menu.classList.remove('flex');
+      toggle.setAttribute('aria-expanded', 'false');
+      document.body.style.overflow = '';
+    }
+
+    function openMobileMenu() {
+      if (!menu || !toggle) return;
+      menu.classList.remove('hidden');
+      menu.classList.add('flex');
+      toggle.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+    }
+
+    toggle?.addEventListener('click', openMobileMenu);
+    closeBtn?.addEventListener('click', closeMobileMenu);
+    menu?.querySelectorAll('[data-mobile-close]').forEach((el) => {
+      el.addEventListener('click', closeMobileMenu);
+    });
+
+    // Desktop hover + click dropdowns without hover-vs-click race
+    const dropdowns = document.querySelectorAll<HTMLElement>('[data-nav-dropdown]');
+    dropdowns.forEach((dd) => {
+      const btn = dd.querySelector<HTMLButtonElement>('[data-dropdown-trigger]');
+      const panel = dd.querySelector<HTMLElement>('[data-dropdown-panel]');
+      if (!btn || !panel) return;
+      let hoverTimer: number | undefined;
+      let openedViaHover = false;
+
+      const show = (viaHover = false) => {
+        window.clearTimeout(hoverTimer);
+        openedViaHover = viaHover;
+        dropdowns.forEach((other) => {
+          if (other !== dd) {
+            other.querySelector('[data-dropdown-panel]')?.classList.add('invisible', 'opacity-0', 'pointer-events-none');
+            other.querySelector('[data-dropdown-trigger]')?.setAttribute('aria-expanded', 'false');
+          }
+        });
+        panel.classList.remove('invisible', 'opacity-0', 'pointer-events-none');
+        btn.setAttribute('aria-expanded', 'true');
+      };
+      const hide = () => {
+        openedViaHover = false;
+        panel.classList.add('invisible', 'opacity-0', 'pointer-events-none');
+        btn.setAttribute('aria-expanded', 'false');
+      };
+
+      dd.addEventListener('mouseenter', () => show(true));
+      dd.addEventListener('mouseleave', () => {
+        hoverTimer = window.setTimeout(hide, 120);
+      });
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = btn.getAttribute('aria-expanded') === 'true';
+        if (isOpen && openedViaHover) {
+          openedViaHover = false;
+          return;
+        }
+        isOpen ? hide() : show(false);
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      const target = e.target as Node;
+      dropdowns.forEach((dd) => {
+        if (!dd.contains(target)) {
+          dd.querySelector('[data-dropdown-panel]')?.classList.add('invisible', 'opacity-0', 'pointer-events-none');
+          dd.querySelector('[data-dropdown-trigger]')?.setAttribute('aria-expanded', 'false');
+        }
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initHeaderNav);
+</script>

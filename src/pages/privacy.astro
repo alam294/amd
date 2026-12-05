@@ -1,0 +1,58 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import Section from '@/components/Section.astro';
+import { ACADEMY } from '@/data/academy';
+---
+
+<BaseLayout
+  title={`سياسة الخصوصية | ${ACADEMY.name}`}
+  description={`سياسة الخصوصية وحماية البيانات لموقع ${ACADEMY.name} (${ACADEMY.domain}).`}
+  canonicalPath="/privacy"
+>
+  <PageHero
+    badge="وثيقة تنظيمية"
+    title="سياسة الخصوصية"
+    subtitle="توضح هذه الصفحة كيفية تعاملنا مع بيانات التواصل التي يقدمها أولياء الأمور طوعًا عند التسجيل."
+    breadcrumbs={[
+      { label: 'الرئيسية', href: '/' },
+      { label: 'سياسة الخصوصية' },
+    ]}
+  />
+
+  <Section containerClass="max-w-4xl">
+    <div class="mb-6 rounded-2xl border border-dashed border-gold-300/40 bg-gold-500/10 p-4 text-xs text-gold-200 sm:text-sm">
+      ملاحظة: هذا نص استرشادي عام — يُنصح بمراجعته واعتماده من المستشار القانوني للأكاديمية قبل النشر الرسمي.
+    </div>
+
+    <div class="glass-card rounded-3xl p-6 sm:p-9 space-y-6 text-sm leading-relaxed text-slate-200 sm:text-base">
+      <div>
+        <h2 class="font-heading text-xl font-bold text-white">١. المعلومات التي تقدمونها</h2>
+        <p class="mt-2">
+          لا يجمع هذا الموقع بيانات تسجيل في قواعد بيانات خلفية؛ عند استخدام نموذج التسجيل السريع، يتم تنسيق المعلومات داخل متصفحك لإرسالها مباشرة عبر محادثة واتساب إلى إدارة الفرع المختار فقط.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="font-heading text-xl font-bold text-white">٢. الغرض من استخدام البيانات</h2>
+        <p class="mt-2">
+          تُستخدم البيانات المرسلة عبر واتساب أو البريد الإلكتروني (<span dir="ltr" class="text-aqua-300">{ACADEMY.email}</span>) حصريًا للرد على استفسارات أولياء الأمور، تنسيق مواعيد الحصص، وإتمام إجراءات القبول في الأكاديمية.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="font-heading text-xl font-bold text-white">٣. حماية خصوصية الأطفال والصور</h2>
+        <p class="mt-2">
+          نلتزم بعدم نشر أي صور شخصية للأطفال أو المتدربين إلا بعد الحصول على موافقة صريحة من ولي الأمر، مع توفير بيئة مستقلة وخصوصية تامة في برنامج المدربات.
+        </p>
+      </div>
+
+      <div>
+        <h2 class="font-heading text-xl font-bold text-white">٤. تحليلات الزيارات</h2>
+        <p class="mt-2">
+          قد نستخدم أدوات قياس أداء مجهولة الهوية لتحسين سرعة الموقع وجودة الخدمة دون بيع أو مشاركة بيانات الزوار مع أي طرف ثالث لأغراض تسويقية.
+        </p>
+      </div>
+    </div>
+  </Section>
+</BaseLayout>

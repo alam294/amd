@@ -1,0 +1,108 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import Section from '@/components/Section.astro';
+import CTABand from '@/components/CTABand.astro';
+import Icon from '@/components/Icon.astro';
+import { ACADEMY } from '@/data/academy';
+
+const values = [
+  { icon: 'shield', title: 'الأمان والخصوصية أولًا', desc: 'مرافق مجهزة ومراقبة ومسبح خاص للبنات مع التزام كامل براحة الأسر.' },
+  { icon: 'award', title: 'بناء الشخصية قبل البطولة', desc: 'نغرس الثقة والانضباط واحترام الذات والآخرين في كل حصة.' },
+  { icon: 'heart', title: 'التشجيع الإيجابي', desc: 'بيئة رحبة تحفز الطفل على المحاولة وتكسر التردد دون ضغط.' },
+  { icon: 'users', title: 'تدريب متدرج لكل الأعمار', desc: 'مجموعات متقاربة الأعمار بدءًا من ٣ سنوات وفق مستويات واضحة.' },
+];
+---
+
+<BaseLayout
+  title="من نحن | أكاديمية عالم المواهب الرياضية"
+  description="تعرّف على رسالة ورؤية وقيم أكاديمية عالم المواهب الرياضية في الرياض، وأسلوبنا التدريبي للأطفال من عمر ٣ سنوات."
+  canonicalPath="/about"
+>
+  <PageHero
+    badge="قصتنا ورسالتنا"
+    title={ACADEMY.name}
+    subtitle="نؤمن أن «كل طفل… بطل قادم»، ونعمل على تحويل هذا الشعار إلى تجربة يومية تجمع بين المتعة الرياضية وبناء الشخصية في الرياض."
+    breadcrumbs={[
+      { label: 'الرئيسية', href: '/' },
+      { label: 'من نحن' },
+    ]}
+  />
+
+  <Section>
+    <div class="grid gap-8 lg:grid-cols-12">
+      <!-- Story & TODO Founder Marker -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 lg:col-span-7 space-y-5">
+        <h2 class="font-heading text-2xl font-bold text-white sm:text-3xl">رؤيتنا ورسالتنا</h2>
+        <p class="text-base leading-relaxed text-slate-200">
+          انطلقت أكاديمية عالم المواهب الرياضية في الرياض لتمنح الأطفال من عمر ٣ سنوات مساحة آمنة ومحفزة يكتشفون فيها طاقاتهم البدنية، ويكتسبون مهارات حياتية مثل السباحة والدفاع عن النفس واللعب الجماعي بعيدًا عن خمول الشاشات.
+        </p>
+        <p class="text-base leading-relaxed text-slate-200">
+          نخدم الأسر اليوم عبر فرعين متكاملين في حي طويق (غرب الرياض) وحي القيروان (شمال الرياض)، مع كادر متخصص من المدربين والمدربات يراعي الفروق الفردية بين الأطفال.
+        </p>
+
+        <!-- Explicit TODO block for founder/history per requirements -->
+        <div class="rounded-2xl border border-dashed border-gold-300/40 bg-gold-500/8 p-5">
+          <span class="inline-block rounded-full bg-gold-500/20 px-3 py-0.5 text-xs font-bold text-gold-300">
+            TODO — محتوى قيد الاستكمال من الإدارة
+          </span>
+          <p class="mt-2 text-sm text-slate-200">
+            مساحة مخصصة لإضافة اسم المؤسس، سنة التأسيس الدقيقة، وأبرز المحطات التاريخية للأكاديمية فور اعتمادها رسميًا من إدارة الأكاديمية.
+          </p>
+        </div>
+      </div>
+
+      <!-- Mission & Vision cards -->
+      <div class="space-y-5 lg:col-span-5">
+        <div class="glass-card-aqua rounded-3xl p-6 sm:p-7">
+          <h3 class="font-heading text-xl font-bold text-aqua-300">رسالتنا</h3>
+          <p class="mt-2.5 text-sm leading-relaxed text-slate-200 sm:text-base">
+            تقديم تدريب رياضي احترافي وآمن للأطفال والسيدات في بيئة مشجعة تبني اللياقة والثقة والانضباط من الحصة الأولى.
+          </p>
+        </div>
+        <div class="glass-card rounded-3xl p-6 sm:p-7">
+          <h3 class="font-heading text-xl font-bold text-gold-300">رؤيتنا</h3>
+          <p class="mt-2.5 text-sm leading-relaxed text-slate-200 sm:text-base">
+            أن نكون الوجهة الأولى والموثوقة لأسر الرياض في اكتشاف المواهب الرياضية الناشئة ورعايتها منذ الطفولة المبكرة.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Values -->
+    <div class="mt-14">
+      <h2 class="font-heading text-2xl font-bold text-white text-center sm:text-3xl">قيمنا وأسلوبنا التدريبي</h2>
+      <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {values.map((v) => (
+          <div class="glass-card rounded-2xl p-6">
+            <span class="flex h-12 w-12 items-center justify-center rounded-xl bg-gold-500/15 text-gold-300">
+              <Icon name={v.icon} class="h-6 w-6" />
+            </span>
+            <h3 class="mt-4 font-heading text-lg font-bold text-white">{v.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-300">{v.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Coaching Approach & Facilities link -->
+    <div class="mt-14 rounded-3xl border border-white/12 bg-navy-900/70 p-6 sm:p-8 flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
+      <div>
+        <h2 class="font-heading text-2xl font-bold text-white">اكتشف برامجنا ومرافقنا في الرياض</h2>
+        <p class="mt-2 text-sm text-slate-300">
+          تعرف على تفاصيل المسبح، الملاعب، وصالات التدريب في فرعي طويق والقيروان.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a href="/programs" class="inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-gold-500 px-5 py-2.5 text-sm font-bold text-navy-950">
+          <span>البرامج</span>
+        </a>
+        <a href="/branches" class="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-white/20 px-5 py-2.5 text-sm font-bold text-white">
+          <span>الفروع</span>
+        </a>
+      </div>
+    </div>
+  </Section>
+
+  <CTABand />
+</BaseLayout>
